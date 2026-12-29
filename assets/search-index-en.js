@@ -21,7 +21,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "Training",
     "pageTitle": "Overview",
     "url": "index.html#training-guide",
-    "text": "If you want to train the model yourself: organize your data into HDF5 source directories by data condition, sample-pair lists, and nine-class relationship labels, plus optional IBD interval labels if you enable interval supervision. File formats, source organization, and label-generation code are described in Training data in Data Preprocessing. If you want to know how the authors prepared the training data: for the simulation workflow behind our original pre-training set, its 17 dataset versions, and the downloadable simulation scripts, see the Training Data chapter."
+    "text": "RISE can be fine-tuned or trained from scratch on custom datasets. Training data should be organized into HDF5 source directories by data condition, sample-pair lists, and nine-class relationship label files, along with IBD interval labels when interval supervision is enabled. File formats, source organization, and label-generation code are described in Training data in Data Preprocessing."
   },
   {
     "title": "Install",
@@ -123,7 +123,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "4. Train-validation split and starting training",
     "pageTitle": "Data Preprocessing",
     "url": "Input_Preparation.html#training-prep",
-    "text": "By default val_frac is 0.1, holding out 10% of sample pairs stratified by the nine labels. Splitting happens before data-view expansion, so views of the same pair under different data conditions never appear in both training and validation sets. Make sure each class 0 to 8 has at least one pair in train_labels for stratified sampling. Instead of automatic holdout, you can supply independent external validation files via val_pairs_file and val_labels_file. For configuration templates, see example_custom_config.json in the repository (a two-source example with IBD label losses disabled) and default_config.json (our full 17-source default configuration). After editing paths and source names in your JSON, start training with: rise-train --config your_config.json To see how the original simulated training data of this project were designed, its exact dataset versions, and downloadable simulation scripts, visit the Training Data chapter. Follow that chapter only if you also want to generate simulated datasets for pre-training."
+    "text": "By default val_frac is 0.1, holding out 10% of sample pairs stratified by the nine labels. Splitting happens before data-view expansion, so views of the same pair under different data conditions never appear in both training and validation sets. Make sure each class 0 to 8 has at least one pair in train_labels for stratified sampling. Instead of automatic holdout, you can supply independent external validation files via val_pairs_file and val_labels_file. For configuration templates, see example_custom_config.json in the repository (a two-source example with IBD label losses disabled) and default_config.json (our full 17-source default configuration). After editing paths and source names in your JSON, start training with: rise-train --config your_config.json"
   },
   {
     "title": "Run",
@@ -184,42 +184,6 @@ window.RISE_SEARCH_INDEX = [
     "pageTitle": "Output",
     "url": "Output.html#logits-output",
     "text": "The first value returned by the model forward pass is logits (unnormalized scores before softmax), with shape [B, 9] where B is the number of sample pairs in the batch. The nine probability columns in the CSV are computed as torch.softmax(logits.float(), dim=-1) and rounded to 4 decimals. How to obtain raw logits The current inference CLI only writes the probability CSV (and optional posterior NPZ files); there is no CLI switch to export logits directly. To save unrounded raw scores (for threshold calibration, temperature scaling, or verifying probabilities), use the Python code below. import numpy as np import torch # model: a model with pre-trained weights loaded, set to evaluation mode # model_input: one batch of data prepared in the expected model input format model.eval() with torch.no_grad(): logits = model(model_input)[0].float().cpu().numpy() # shape [B, 9] np.save(\"logits.npy\", logits) # row order matches the input sample-pair order # Optional: verify softmax probabilities and predicted classes yourself probs = np.exp(logits - logits.max(axis=1, keepdims=True)) probs /= probs.sum(axis=1, keepdims=True) pred_class = probs.argmax(axis=1)"
-  },
-  {
-    "title": "Training Data",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#training-data",
-    "text": ""
-  },
-  {
-    "title": "Training Data Preparation",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#training-data",
-    "text": "This chapter describes how the original simulated pre-training data for RISE were constructed, what dataset versions they contain, and provides downloadable organized simulation scripts. To train or fine-tune on your own measured data, go directly to Training data in the Data Preprocessing chapter."
-  },
-  {
-    "title": "1. Pedigree Simulation and Ground Truth",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#pedigree-sim",
-    "text": "Using ped-sim v1.4.5, five pedigrees with identical five-generation structures were built from a founder pool of 208 Han Chinese individuals from populations CHB and CHS in the 1000 Genomes Project. Each pedigree randomly sampled 14 founders and produced 52 descendants through simulated meioses with sex-specific recombination maps and crossover interference. Pedigree relationships yielded 6,630 related pairs across PO, FS, and 2nd- through 7th-degree classes. Unrelated pairs between different pedigrees were subsampled to the same size of 6,630 pairs, totaling 13,260 sample pairs. Label 0 denotes unrelated pairs and labels 1 to 8 denote the eight related categories."
-  },
-  {
-    "title": "2. Original 1240K Data and SNP Augmentation",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#ori-and-rs",
-    "text": "Genotypes were extracted for each descendant at the 1,100,820 biallelic autosomal SNPs in the 1240K panel to form ori-1240k. Two additional SNP sets RS1 and RS2 were randomly sampled from whole-genome simulated genotypes and given error-augmented counterparts. DatasetSite countConstruction ori-1240k1,100,820 biallelic SNPsPanel positions extracted with biallelic filtering and no added error RS1 and RS21,240,000 SNPs eachSampled proportionally across chromosomes with seeds 274 and 411 RS1-E5 and RS2-E5Same sites as their RS set5% single-allele flip error with base error seed 123 The panel SNP count of ori-1240k and the target resampled count of each RS set are distinct quantities. pedigree_and_1240k.sh simulates without extra error or missingness at seed 42 with phase preserved; RS_augmentation.py writes HDF5 files directly and refuses to overwrite existing files."
-  },
-  {
-    "title": "3. Low-Coverage Simulation, Processing, and Imputation",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#lc-sim",
-    "text": "Paired-end reads were simulated with NGSNGS v0.9.2.2 under three damage conditions crossed with four depths of 0.1×, 0.5×, 1×, and 2×, yielding 12 low-coverage datasets per individual at seed 42. ConditionFragment lengthDamage model parameters modern-l 150None degraded A-ld norm,80,20 with mean 80 bp and SD 20 bpIllumina,0.01,0.52,0.42,0.0097 degraded B-ld norm,40,10 with mean 40 bp and SD 10 bpIllumina,0.024,0.36,0.68,0.0097 Reads were trimmed with Trimmomatic v0.39 and aligned to GRCh37 with BWA-MEM v0.7.19, followed by Picard MarkDuplicates. Reads with mapping quality below 20 were removed and the terminal 8 bp trimmed with bamUtil v1.0.14 trimBam. ATLAS v2.0.0 then performed maximum-likelihood calling at 1240K sites to produce VCFs with PL likelihoods. GLIMPSE2 v2.0.0 imputed these likelihoods against the 1000G Phase 3 reference panel and GRCh37 genetic map, merged chromosomes, harmonized chromosome name prefixes, and extracted 1240K sites."
-  },
-  {
-    "title": "4. Dataset Summary and Script Downloads",
-    "pageTitle": "Training Data",
-    "url": "Training_Data.html#dataset-summary-and-code",
-    "text": "Each simulated individual has 17 datasets: one ori-1240k set, four RS and E5 sets, and twelve low-coverage sets. For training over 13,260 pairs, all are converted to the HDF5 input format used by the model. ScriptStageInputs and outputs pedigree_and_1240k.shPedigree simulation and ori-1240k extractionReads pedigree definition, maps, interference parameters, and founder VCF; outputs descendant and ori-1240k VCFs RS_augmentation.pyRS1 and RS2 resampling with E5 versionsReads whole-genome HDF5 and writes four per-chromosome HDF5 directories directly low_coverage_simulation.shLow-coverage read simulationReads descendant VCF, GRCh37 reference, and quality profiles; writes 12 paired-end FASTQ sets per individual low_coverage_process.shRead processing and likelihood callingPerforms adapter trimming, alignment, duplicate marking, quality filtering, terminal trimming, and calling; outputs PL VCFs low_coverage_imputation.shImputation and 1240K site extractionReads likelihood VCFs, reference panel, and maps; outputs imputed 1240K VCFs run_all.shRun all five stages sequentiallyRuns the five scripts in order once input prerequisites are in place See the script README for the input directory tree, path and thread overrides, and run commands. Conversion between stages 1 and 2: Stage 1 outputs sim_sample_descendants.vcf.gz, already filtered to biallelic SNPs. Convert it with rise-prepare convert into ./input/sim_sample_WG_h5 before running stage 2. Family count in the .def file: Stage 1 selects generation 2–5 descendants from all families in your pedigree definition file. The 6,630 related pairs in our setup come from 5 families; if your def file defines more families, sample pairs from only your target 5 families downstream. After running the scripts: Convert the ori-1240k and 12 LC VCFs to HDF5 with rise-prepare convert and map them together with the four RS HDF5 directories in source_dirs. Prepare pair, nine-class label, and optional IBD label files using the exact same format as for user-supplied data, described in Training data in Data Preprocessing. Argument forwarding: Positional arguments to run_all.sh go only to the stage 2 Python script; the shell stages use environment variables such as INPUT_DIR, OUTPUT_DIR, and THREADS."
   },
   {
     "title": "Notes / FAQ",

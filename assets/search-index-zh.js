@@ -21,7 +21,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "训练说明",
     "pageTitle": "概览",
     "url": "index.html#training-guide",
-    "text": "如果用户想要自己训练：请把自己的数据整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件，如需开启区间监督再准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 数据预处理章节的训练数据部分。 如果用户想知道作者的训练数据如何准备：关于原始预训练模拟数据的构建流程、17 套数据版本构成以及整理后的模拟脚本下载，见 训练数据准备 章节。"
+    "text": "RISE 支持使用自定义数据微调或从头训练模型。训练数据需整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件；开启区间监督时还需准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 数据预处理章节的训练数据部分。"
   },
   {
     "title": "安装",
@@ -123,7 +123,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "4. 训练划分与启动",
     "pageTitle": "数据预处理",
     "url": "Input_Preparation.html#training-prep",
-    "text": "训练默认按 val_frac 取 0.1，将样本对按九类标签分层随机划分为训练集和验证集，划分发生在扩展数据视图之前，因此同一对样本在不同数据版本下的视图不会同时落入训练集和验证集。请保证标签 0–8 的每个类别在你的 train_labels 中至少有一对样本以便分层抽样。如果不想自动留出，也可以通过 val_pairs_file 和 val_labels_file 指定独立的外部验证文件。 配置模板可直接参考仓库提供的 example_custom_config.json（双来源、关闭 IBD 标签损失的自定义示例）和 default_config.json（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练： rise-train --config your_config.json 作者原始模拟训练集的设计思路、各版本参数和可下载模拟脚本见 训练数据准备 章节；如果你想生成模拟数据来预训练模型，可按那一章的流程操作。"
+    "text": "训练默认按 val_frac 取 0.1，将样本对按九类标签分层随机划分为训练集和验证集，划分发生在扩展数据视图之前，因此同一对样本在不同数据版本下的视图不会同时落入训练集和验证集。请保证标签 0–8 的每个类别在你的 train_labels 中至少有一对样本以便分层抽样。如果不想自动留出，也可以通过 val_pairs_file 和 val_labels_file 指定独立的外部验证文件。 配置模板可直接参考仓库提供的 example_custom_config.json（双来源、关闭 IBD 标签损失的自定义示例）和 default_config.json（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练： rise-train --config your_config.json"
   },
   {
     "title": "运行",
@@ -184,42 +184,6 @@ window.RISE_SEARCH_INDEX = [
     "pageTitle": "输出",
     "url": "Output.html#logits-output",
     "text": "模型前向返回的第一个值就是原始 logits（softmax 之前的分数），形状为 [B, 9]，其中 B 为批内样本对数。CSV 中的九个概率列正是由 torch.softmax(logits.float(), dim=-1) 计算后再保留 4 位小数得到的。 如何获取原始 logits 当前推理脚本默认只写出概率 CSV（以及可选的后验 NPZ），没有单独导出 logits 的命令行开关。如需未四舍五入的原始分数（用于自行校准阈值、温度缩放或复核概率），请使用下面的 Python 代码直接保存。 import numpy as np import torch # model：已加载预训练权重并处于评估模式的模型 # model_input：按模型输入规范准备好的一个批次数据 model.eval() with torch.no_grad(): logits = model(model_input)[0].float().cpu().numpy() # 形状 [B, 9] np.save(\"logits.npy\", logits) # 行顺序与输入样本对顺序一致 # 如需自行核对 softmax 概率与预测类别： probs = np.exp(logits - logits.max(axis=1, keepdims=True)) probs /= probs.sum(axis=1, keepdims=True) pred_class = probs.argmax(axis=1)"
-  },
-  {
-    "title": "训练数据准备",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#training-data",
-    "text": ""
-  },
-  {
-    "title": "训练数据准备",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#training-data",
-    "text": "本章介绍作者用于原始预训练的模拟训练集是如何构建的、包含哪些数据版本，并提供整理后的模拟脚本供下载。如果你要用自己的实测数据训练或微调，请直接阅读 数据预处理章节中的训练数据小节。"
-  },
-  {
-    "title": "1. 家系模拟与亲缘关系真值",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#pedigree-sim",
-    "text": "使用 ped-sim v1.4.5，以千人基因组计划 1000G 中 CHB 与 CHS 亚群的 208 名汉族个体作为创始人池，构建五个结构相同的五代家系。每个家系随机抽取 14 名创始人，经模拟减数分裂产生 52 名后代，模拟时纳入性别特异重组图谱和交换干涉模型。 两两亲缘关系由模拟家系确定，共得到 6,630 对有亲缘样本对，覆盖亲子、全同胞以及二级至七级亲属共八种有亲缘关系。无关样本对通过配对来自不同家系的个体获得，并下采样至同样为 6,630 对，合计 13,260 对样本。在模型标签中，0 表示无亲缘关系，1 至 8 对应上述八种有亲缘关系。"
-  },
-  {
-    "title": "2. 原始 1240K 数据与 SNP 位点增强",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#ori-and-rs",
-    "text": "对每个模拟后代提取 1240K 面板覆盖的 1,100,820 个常染色体双等位 SNP，构成原始数据集 ori-1240k。此外从全基因组模拟基因型中随机重抽两套 SNP 集合 RS1 与 RS2，并分别生成错误增强版本。 数据集位点数量构建方式 ori-1240k1,100,820 个双等位 SNP提取 1240K 面板位置的双等位 SNP，不添加额外错误 RS1、RS2各 1,240,000 个 SNP按各染色体可用位点比例随机抽取，种子分别为 274 和 411 RS1-E5、RS2-E5位点同对应的 RS 集合引入 5% 单等位基因翻转错误，错误种子基数为 123 ori-1240k 的实际面板位点数与每套 RS 重抽的目标位点数是两个不同数值。pedigree_and_1240k.sh 在模拟时不添加额外错误或缺失，保留相位并使用种子 42；RS_augmentation.py 直接输出 HDF5 文件并拒绝覆盖已有文件。"
-  },
-  {
-    "title": "3. 低覆盖测序模拟、处理与填充",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#lc-sim",
-    "text": "使用 NGSNGS v0.9.2.2 模拟双端测序读段，将三种损伤条件与四个测序深度 0.1×、0.5×、1×、2× 组合，每个个体得到 12 套低覆盖数据集，随机种子为 42。 损伤条件片段长度参数损伤模型参数 现代 modern-l 150无 降解 A-ld norm,80,20，均值 80 bp、标准差 20 bpIllumina,0.01,0.52,0.42,0.0097 降解 B-ld norm,40,10，均值 40 bp、标准差 10 bpIllumina,0.024,0.36,0.68,0.0097 模拟读段先用 Trimmomatic v0.39 去除接头，再以 BWA-MEM v0.7.19 比对到 GRCh37 参考基因组并用 Picard MarkDuplicates 标记重复；随后去除 MAPQ 低于 20 的读段，用 bamUtil v1.0.14 的 trimBam 修剪末端 8 bp；接着由 ATLAS v2.0.0 以最大似然模式在 1240K 目标位点呼叫基因型并输出含 PL 似然的 VCF；最后用 GLIMPSE2 v2.0.0 基于 1000G Phase 3 参考面板和 GRCh37 遗传图谱完成分块填充与拼接合并，自动对齐染色体命名前缀后提取 1240K 位点。"
-  },
-  {
-    "title": "4. 数据集汇总与脚本下载",
-    "pageTitle": "训练数据准备",
-    "url": "Training_Data.html#dataset-summary-and-code",
-    "text": "每个模拟个体对应 17 套数据集，包括 ori-1240k 一套、RS 及其 E5 增强集合四套和 12 套低覆盖数据。用于 13,260 个样本对训练时，统一转换为模型输入所需的 HDF5 格式。 整理后脚本对应流程输入与主要输出 pedigree_and_1240k.sh家系模拟与 ori-1240k 提取读入家系定义、重组图谱、干涉参数与创始人 VCF，输出后代列表、后代 VCF 和 ori-1240k VCF RS_augmentation.pyRS1 与 RS2 位点重抽及 E5 增强读入全基因组 HDF5，直接输出四组按染色体存储的 HDF5 目录 low_coverage_simulation.sh低覆盖测序 reads 模拟读入后代 VCF、GRCh37 参考序列与质量分布文件，每个体输出 12 套双端 FASTQ low_coverage_process.sh序列处理与基因型似然估计完成去接头、比对、去重复、质量过滤、末端修剪与基因型呼叫，输出含似然的 VCF low_coverage_imputation.sh基因型填充与 1240K 位点提取读入似然 VCF、参考面板与遗传图谱，输出填充后的 1240K VCF run_all.sh顺序执行全部五步前置文件就绪后一键按顺序运行上述五个脚本 输入文件目录树、路径与线程数覆盖方法及运行命令见 脚本 README。 第 1 步到第 2 步之间的转换：第 1 步产出的 sim_sample_descendants.vcf.gz 已按双等位 SNP 过滤。用 rise-prepare convert 把它转换为 ./input/sim_sample_WG_h5 目录后，才能运行第 2 步的 RS_augmentation.py。 .def 家系数核对：第 1 步脚本会选中定义文件里所有第 2–5 代后代。作者方案中的 6,630 对有亲缘对来自 5 个家系；如果你的 def 文件定义了更多家系，请在后续生成配对时只抽取目标 5 个家系。 跑完脚本后的转换与训练配置：用 rise-prepare convert 将 ori-1240k 和 12 套 LC 的 VCF 分别转为 HDF5，与四组 RS HDF5 对应配置中的 source_dirs；样本对、九类标签以及可选 IBD 标签的文件格式与用户自训练完全相同，统一按 数据预处理中的训练数据小节 准备。 参数传递范围：run_all.sh 的位置参数只传给第 2 步的 Python 脚本；其余 shell 步骤通过环境变量 INPUT_DIR、OUTPUT_DIR 和 THREADS 控制。"
   },
   {
     "title": "注意事项 / FAQ",

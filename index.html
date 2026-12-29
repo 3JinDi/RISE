@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
           <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="index.html">Overview</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">Install</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">Data Preprocessing</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">Output</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">Training Data</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">Notes / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">About the Lab</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="index.html">Overview</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">Install</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">Data Preprocessing</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">Run</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">Output</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">Notes / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">About the Lab</a></li>
 </ul>
         </div>
       </div>
@@ -82,8 +82,7 @@
 <p>Each run returns the predicted relationship class and probabilities across the nine categories for every sample pair, and optionally exports pairwise IBD posterior tracks and segments derived from them. File formats, column definitions, and how to obtain raw logits are described in <a class="reference internal" href="Output.html">Output</a></p>
 </section><section id="training-guide">
 <h2>Training<a class="headerlink" href="#training-guide" title="Link to this heading"></a></h2>
-<p><strong>If you want to train the model yourself</strong>: organize your data into HDF5 source directories by data condition, sample-pair lists, and nine-class relationship labels, plus optional IBD interval labels if you enable interval supervision. File formats, source organization, and label-generation code are described in <a class="reference internal" href="Input_Preparation.html#training-prep">Training data in Data Preprocessing</a>.</p>
-<p><strong>If you want to know how the authors prepared the training data</strong>: for the simulation workflow behind our original pre-training set, its 17 dataset versions, and the downloadable simulation scripts, see the <a class="reference internal" href="Training_Data.html">Training Data</a> chapter.</p>
+<p>RISE can be fine-tuned or trained from scratch on custom datasets. Training data should be organized into HDF5 source directories by data condition, sample-pair lists, and nine-class relationship label files, along with IBD interval labels when interval supervision is enabled. File formats, source organization, and label-generation code are described in <a class="reference internal" href="Input_Preparation.html#training-prep">Training data in Data Preprocessing</a>.</p>
 </section></section>
             </div>
           </div>

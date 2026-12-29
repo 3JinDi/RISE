@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
           <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
 </ul>
         </div>
       </div>
@@ -146,7 +146,6 @@ np.save("train_labels.npy", np.array(labels, dtype=np.int64))  # 形状 [N]
 <p>配置模板可直接参考仓库提供的 <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a>（双来源、关闭 IBD 标签损失的自定义示例）和 <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/default_config.json">default_config.json</a>（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre>rise-train --config your_config.json
 </pre></div></div>
-<p>作者原始模拟训练集的设计思路、各版本参数和可下载模拟脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 章节；如果你想生成模拟数据来预训练模型，可按那一章的流程操作。</p>
 </section>
 </section>
             </div>

@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
           <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Training_Data.html">训练数据准备</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
 </ul>
         </div>
       </div>
@@ -86,8 +86,7 @@
 <p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间 IBD 后验轨迹及由后验提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 <a class="reference internal" href="Output.html">输出</a></p>
 </section><section id="training-guide">
 <h2>训练说明<a class="headerlink" href="#training-guide" title="链接到本小节标题"></a></h2>
-<p><strong>如果用户想要自己训练</strong>：请把自己的数据整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件，如需开启区间监督再准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 <a class="reference internal" href="Input_Preparation.html#training-prep">数据预处理章节的训练数据部分</a>。</p>
-<p><strong>如果用户想知道作者的训练数据如何准备</strong>：关于原始预训练模拟数据的构建流程、17 套数据版本构成以及整理后的模拟脚本下载，见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 章节。</p>
+<p>RISE 支持使用自定义数据微调或从头训练模型。训练数据需整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件；开启区间监督时还需准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 <a class="reference internal" href="Input_Preparation.html#training-prep">数据预处理章节的训练数据部分</a>。</p>
 </section></section>
             </div>
           </div>
