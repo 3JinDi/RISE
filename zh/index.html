@@ -65,7 +65,7 @@
             <div itemprop="articleBody">
               <section id="overview">
 <h1>概览<a class="headerlink" href="#overview" title="链接到本小节标题"></a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">RISE</span></code>（Relatedness Inference through Sequence Encoding）用于从基因组数据推断两个个体之间的亲缘关系等级，可将样本对分为无亲缘关系、亲子、全同胞及二级至七级亲属共九类，适用于低测序深度、分型错误率较高或古 DNA 等数据质量受限的场景；模型输入为 22 条常染色体上各位点的基因型概率 GP 及其遗传位置，上游以 VCF 文件和三列遗传图谱文件提供，VCF 中优先读取 GP 字段、无 GP 时回退读取 GT 字段，转换为 HDF5 目录后输入模型；运行后给出每个样本对 0 至 8 编号对应的预测亲缘类别及九类概率，同时支持导出个体间 IBD 后验概率以筛选共享片段，并可通过 Python 前向计算获取模型原始分数 logits。</p>
+<p>RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——同时生成多尺度 IBD 后验分布，用于支持下游片段分析与结果解读。此外，它在具有挑战性的数据上仍保持优异表现，包括来自古 DNA 和降解样本的基因型、低覆盖度测序经填充得到的基因型，以及基因分型错误率较高的数据集。</p>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
 <thead><tr class="row-odd"><th class="head">项目</th><th class="head">内容</th></tr></thead>
@@ -75,19 +75,19 @@
 </tbody>
 </table>
 </div>
-<section id="usage">
+<section id="scope"><h2>适用范围<a class="headerlink" href="#scope" title="链接到本小节标题"></a></h2><p>RISE 直接利用人类 22 条常染色体上未经定相的位点基因型概率 GP 推断样本对之间的亲缘关系，不需要单倍型定相、高置信度的二倍体基因型分型结果，也不需要预先检测 IBD 片段。它适用于考古学、古 DNA 研究和群体遗传学中的亲缘关系分析，也可为法医系谱推断提供侦查线索。建议结合数据质量和其他证据来理解模型的预测结果，而不要将其单独视为家系关系或个人身份的确定性证明。</p><p>在我们的基准测试中，RISE 在不同 SNP 面板和标记密度之间表现出稳定且一致的良好泛化能力。面对古 DNA 和降解样本得到的基因型、低覆盖测序经填充得到的基因型以及分型错误率较高的基因型等具有挑战性的输入，模型也能保持稳健表现。RISE 在不同人群背景间同样具有良好的泛化性：在模拟基准测试中覆盖千人基因组计划的五个超级人群 EUR、AFR、SAS、AMR 和 EAS 均表现良好，并在两个真实的古代欧洲数据集上完成了验证。</p></section><section id="usage">
 <h2>使用<a class="headerlink" href="#usage" title="链接到本小节标题"></a></h2>
-<p>可以使用从包中导入的 Python 函数来运行。数据准备、环境安装与运行步骤分别见以下三个章节：</p>
+<p>可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节：</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="Input_Preparation.html">数据预处理</a></p></li>
-<li><p><a class="reference internal" href="Install.html">安装</a></p></li>
-<li><p><a class="reference internal" href="Run.html">运行</a></p></li>
+<li><p><a class="reference internal" href="Input_Preparation.html">数据预处理</a>：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。</p></li>
+<li><p><a class="reference internal" href="Install.html">安装</a>：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。</p></li>
+<li><p><a class="reference internal" href="Run.html">运行</a>：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 后验导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。</p></li>
 </ul>
 <p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间 IBD 后验轨迹及由后验提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 <a class="reference internal" href="Output.html">输出</a></p>
 </section><section id="training-guide">
 <h2>训练说明<a class="headerlink" href="#training-guide" title="链接到本小节标题"></a></h2>
-<p>我们的方法支持使用你自己的数据进行微调，也支持从头开始完整训练。训练通过 <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> 命令运行，在源码仓库内对应 <code class="docutils literal notranslate"><span class="pre">python train/train.py</span></code>；可用 JSON 配置文件指定数据来源、标签文件、训练轮数和学习率等参数，训练完成后会保存可供推理加载的模型权重文件。</p>
-<p>训练所需的模拟流程、数据集版本构成、标注文件说明与可下载脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 一章。</p>
+<p><strong>如果用户想要自己训练</strong>：请把自己的数据整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件，如需开启区间监督再准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 <a class="reference internal" href="Input_Preparation.html#training-prep">数据预处理章节的训练数据部分</a>。</p>
+<p><strong>如果用户想知道作者的训练数据如何准备</strong>：关于原始预训练模拟数据的构建流程、17 套数据版本构成以及整理后的模拟脚本下载，见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 章节。</p>
 </section></section>
             </div>
           </div>

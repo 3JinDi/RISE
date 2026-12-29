@@ -3,19 +3,25 @@ window.RISE_SEARCH_INDEX = [
     "title": "概览",
     "pageTitle": "概览",
     "url": "index.html#overview",
-    "text": "RISE（Relatedness Inference through Sequence Encoding）用于从基因组数据推断两个个体之间的亲缘关系等级，可将样本对分为无亲缘关系、亲子、全同胞及二级至七级亲属共九类，适用于低测序深度、分型错误率较高或古 DNA 等数据质量受限的场景；模型输入为 22 条常染色体上各位点的基因型概率 GP 及其遗传位置，上游以 VCF 文件和三列遗传图谱文件提供，VCF 中优先读取 GP 字段、无 GP 时回退读取 GT 字段，转换为 HDF5 目录后输入模型；运行后给出每个样本对 0 至 8 编号对应的预测亲缘类别及九类概率，同时支持导出个体间 IBD 后验概率以筛选共享片段，并可通过 Python 前向计算获取模型原始分数 logits。 项目内容 代码仓库https://github.com/zzbonline2019/RISE，发布版本 v0.1.1 预训练权重随包内置权重 RISE.pth 为裸 state_dict 格式，安装后自动加载，SHA-256 为 7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd"
+    "text": "RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——同时生成多尺度 IBD 后验分布，用于支持下游片段分析与结果解读。此外，它在具有挑战性的数据上仍保持优异表现，包括来自古 DNA 和降解样本的基因型、低覆盖度测序经填充得到的基因型，以及基因分型错误率较高的数据集。 项目内容 代码仓库https://github.com/zzbonline2019/RISE，发布版本 v0.1.1 预训练权重随包内置权重 RISE.pth 为裸 state_dict 格式，安装后自动加载，SHA-256 为 7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd"
+  },
+  {
+    "title": "适用范围",
+    "pageTitle": "概览",
+    "url": "index.html#scope",
+    "text": "RISE 直接利用人类 22 条常染色体上未经定相的位点基因型概率 GP 推断样本对之间的亲缘关系，不需要单倍型定相、高置信度的二倍体基因型分型结果，也不需要预先检测 IBD 片段。它适用于考古学、古 DNA 研究和群体遗传学中的亲缘关系分析，也可为法医系谱推断提供侦查线索。建议结合数据质量和其他证据来理解模型的预测结果，而不要将其单独视为家系关系或个人身份的确定性证明。 在我们的基准测试中，RISE 在不同 SNP 面板和标记密度之间表现出稳定且一致的良好泛化能力。面对古 DNA 和降解样本得到的基因型、低覆盖测序经填充得到的基因型以及分型错误率较高的基因型等具有挑战性的输入，模型也能保持稳健表现。RISE 在不同人群背景间同样具有良好的泛化性：在模拟基准测试中覆盖千人基因组计划的五个超级人群 EUR、AFR、SAS、AMR 和 EAS 均表现良好，并在两个真实的古代欧洲数据集上完成了验证。"
   },
   {
     "title": "使用",
     "pageTitle": "概览",
     "url": "index.html#usage",
-    "text": "可以使用从包中导入的 Python 函数来运行。数据准备、环境安装与运行步骤分别见以下三个章节： 数据预处理 安装 运行 运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间 IBD 后验轨迹及由后验提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 输出"
+    "text": "可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节： 数据预处理：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 GLIMPSE2 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。 安装：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。 运行：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 后验导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。 运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间 IBD 后验轨迹及由后验提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 输出"
   },
   {
     "title": "训练说明",
     "pageTitle": "概览",
     "url": "index.html#training-guide",
-    "text": "我们的方法支持使用你自己的数据进行微调，也支持从头开始完整训练。训练通过 rise-train 命令运行，在源码仓库内对应 python train/train.py；可用 JSON 配置文件指定数据来源、标签文件、训练轮数和学习率等参数，训练完成后会保存可供推理加载的模型权重文件。 训练所需的模拟流程、数据集版本构成、标注文件说明与可下载脚本见 训练数据准备 一章。"
+    "text": "如果用户想要自己训练：请把自己的数据整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件，如需开启区间监督再准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 数据预处理章节的训练数据部分。 如果用户想知道作者的训练数据如何准备：关于原始预训练模拟数据的构建流程、17 套数据版本构成以及整理后的模拟脚本下载，见 训练数据准备 章节。"
   },
   {
     "title": "安装",
@@ -93,7 +99,31 @@ window.RISE_SEARCH_INDEX = [
     "title": "训练数据",
     "pageTitle": "数据预处理",
     "url": "Input_Preparation.html#training-prep",
-    "text": "训练使用 17 套数据版本，它们按三条路线生成而不是全部经过填充：ori-1240k 直接从模拟 VCF 提取 1240K 双等位位点；RS1、RS2 及 E5 错误版本由全基因组模拟 HDF5 抽样加错后直接写成 HDF5；只有 12 套低覆盖 LC 数据经过 reads 模拟、ATLAS 似然估计和 GLIMPSE2 填充后转为 HDF5。完整模拟流程与脚本见 训练数据准备 一章。 训练除 HDF5 数据外还需要样本对文件 train_pairs.npy 和九类亲缘标签文件 train_labels_9c.npy。IBD 区间标签通过配置键 ibd_labels 指定，默认示例路径为 ibd_intervals_h5map.npz；该文件只在稠密 IBD 损失权重开启时读取，不使用区间标签训练时关闭对应稠密损失权重即可不读此文件。验证集按九个类别分层、以样本对为单位按 9:1 随机留出，默认留出比例 0.1、默认随机种子 42，同一对样本不会同时出现在训练集和验证集中。"
+    "text": "如果你想用这套架构从头训练模型或在预训练模型基础上做微调，请把自己的数据整理为两部分输入：一组按数据来源划分的 HDF5 目录，以及对应的样本对与亲缘标签文件。你只需要知道每个个体的样本 ID、它属于哪个九类亲缘类别 0–8，以及你希望它参加哪几种数据版本。"
+  },
+  {
+    "title": "1. 把你的数据转换为 HDF5 来源目录",
+    "pageTitle": "数据预处理",
+    "url": "Input_Preparation.html#training-prep",
+    "text": "每个数据来源目录存放同一批个体在同一种数据条件下的全部 22 条常染色体 HDF5 文件。请按本页「推理数据」相同的清洗规则和 rise-prepare convert 命令完成 VCF 到 HDF5 的转换，并额外确认以下三点： 22 个文件齐全且命名固定：目录内包含 chromosome_1.h5 至 chromosome_22.h5；若按染色体分批转换到同一输出目录，需确认 22 个文件全部生成。 跨染色体样本顺序一致：所有 22 个 HDF5 文件中的 sample_names 顺序必须完全相同，因为训练加载器按同一个行号去切所有染色体；不一致会读错个体。 坐标单位为 Morgans：HDF5 内 genetic_distances 为累积 Morgans；用本页标准转换命令生成时会自动完成 cM 到 Morgans 的换算，不要手动把 bp 写进该字段。 按你的数据条件把这些目录组织成“参考视图”和“学生视图”来源，并在 JSON 配置的 source_dirs 和 sources 中命名： 只有一套自有数据：用一个 HDF5 目录作为一个来源即可。 同一批个体有多种数据版本（例如高密度芯片数据为参考、低覆盖填充数据为学生）：分别放在不同目录并各取一个来源名，在 micro_batches 中用 teacher_sources 和 student_sources 指定哪些来源作参考、哪些作学生，pairing 可选按顺序配对 index 或独立随机配对 independent。 样本 ID 覆盖约束：训练一个视图时，样本对的两个个体从同一个来源目录读取。因此，凡是被配置为来源的数据目录，其 HDF5 中都必须包含 train_pairs 里出现的全部样本 ID；如果两个目录包含完全不相交的个体，不要放在同一个配置的多个来源里混训，可分阶段用续训方式依次训练。"
+  },
+  {
+    "title": "2. 生成样本对和九类标签文件",
+    "pageTitle": "数据预处理",
+    "url": "Input_Preparation.html#training-prep",
+    "text": "准备两份 NumPy 数组文件，并在 JSON 的 train_pairs 与 train_labels 中填写路径：样本对文件是形状为 [N, 2] 的字符串数组，标签文件是形状为 [N] 的整数数组，取值 0 至 8 且与样本对逐行对应。用下面几行代码即可生成： import numpy as np # pairs：样本 ID 组成的元组列表，ID 必须与 HDF5 中 sample_names 完全一致 # labels：与 pairs 逐行对应的九类标签整数（0=无关，1=PO，2=FS，3–8=二级至七级） pairs = [(\"SampleA\", \"SampleB\"), (\"SampleC\", \"SampleD\")] labels = [1, 3] np.save(\"train_pairs.npy\", np.array(pairs, dtype=str)) # 形状 [N, 2] np.save(\"train_labels.npy\", np.array(labels, dtype=np.int64)) # 形状 [N]"
+  },
+  {
+    "title": "3. 可选的 IBD 区间真值标签",
+    "pageTitle": "数据预处理",
+    "url": "Input_Preparation.html#training-prep",
+    "text": "如果你有自己的 IBD 区间真值并希望开启稠密 IBD 监督，再准备 IBD 标签 NPZ 并在 JSON 的 ibd_labels 中填写路径，文件包含以下五个键： 键名形状与类型含义 pair_keys[n_pairs] 字符串数组样本对键，格式为字典序排序后的“样本A|样本B” pairchr_offset整型数组，长度 22*n_pairs+1每对样本在 22 条染色体上的片段偏移索引 seg_start_m、seg_end_m[n_segments]，float32区间起止坐标，单位为 Morgans，不是 cM seg_state[n_segments]1 表示 IBD1，2 表示 IBD2 没有 IBD 区间真值时可以直接省略这一步：多数真实数据只有亲缘关系标签而没有逐段 IBD 区间。把 JSON 中的 ibd_lambda 和 aux_lambda 都设为 0.0，并将 ibd_labels 设为 \"\"，训练就只使用亲缘关系标签监督，完全不读取 IBD 区间文件。"
+  },
+  {
+    "title": "4. 训练划分与启动",
+    "pageTitle": "数据预处理",
+    "url": "Input_Preparation.html#training-prep",
+    "text": "训练默认按 val_frac 取 0.1，将样本对按九类标签分层随机划分为训练集和验证集，划分发生在扩展数据视图之前，因此同一对样本在不同数据版本下的视图不会同时落入训练集和验证集。请保证标签 0–8 的每个类别在你的 train_labels 中至少有一对样本以便分层抽样。如果不想自动留出，也可以通过 val_pairs_file 和 val_labels_file 指定独立的外部验证文件。 配置模板可直接参考仓库提供的 example_custom_config.json（双来源、关闭 IBD 标签损失的自定义示例）和 default_config.json（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练： rise-train --config your_config.json 作者原始模拟训练集的设计思路、各版本参数和可下载模拟脚本见 训练数据准备 章节；如果你想生成模拟数据来预训练模型，可按那一章的流程操作。"
   },
   {
     "title": "运行",
@@ -165,7 +195,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "训练数据准备",
     "pageTitle": "训练数据准备",
     "url": "Training_Data.html#training-data",
-    "text": "训练数据由家系模拟、SNP 位点增强与低覆盖测序模拟构建，使模拟个体同时具有高质量原始版本、重抽与错误增强版本以及多种损伤与深度组合的低覆盖版本，覆盖接近真实样本的数据质量差异。以下脚本已整理并保留原始参数和随机种子，可直接下载。"
+    "text": "本章介绍作者用于原始预训练的模拟训练集是如何构建的、包含哪些数据版本，并提供整理后的模拟脚本供下载。如果你要用自己的实测数据训练或微调，请直接阅读 数据预处理章节中的训练数据小节。"
   },
   {
     "title": "1. 家系模拟与亲缘关系真值",
@@ -189,7 +219,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "4. 数据集汇总与脚本下载",
     "pageTitle": "训练数据准备",
     "url": "Training_Data.html#dataset-summary-and-code",
-    "text": "每个模拟个体对应 17 套数据集，包括 ori-1240k 一套、RS 及其 E5 增强集合四套和 12 套低覆盖数据。用于 13,260 个样本对训练时，统一转换为模型输入所需的 HDF5 格式。 整理后脚本对应流程输入与主要输出 pedigree_and_1240k.sh家系模拟与 ori-1240k 提取读入家系定义、重组图谱、干涉参数与创始人 VCF，输出后代列表、后代 VCF 和 ori-1240k VCF RS_augmentation.pyRS1 与 RS2 位点重抽及 E5 增强读入全基因组 HDF5，直接输出四组按染色体存储的 HDF5 目录 low_coverage_simulation.sh低覆盖测序 reads 模拟读入后代 VCF、GRCh37 参考序列与质量分布文件，每个体输出 12 套双端 FASTQ low_coverage_process.sh序列处理与基因型似然估计完成去接头、比对、去重复、质量过滤、末端修剪与基因型呼叫，输出含似然的 VCF low_coverage_imputation.sh基因型填充与 1240K 位点提取读入似然 VCF、参考面板与遗传图谱，输出填充后的 1240K VCF run_all.sh顺序执行全部五步前置文件就绪后一键按顺序运行上述五个脚本 输入文件目录树、路径与线程数覆盖方法及运行命令见 脚本 README。 第 1 步与第 2 步之间的 HDF5 准备：第 1 步生成的 sim_sample_descendants.vcf.gz 已过滤为双等位 SNP，可用 rise-prepare convert 配合三列遗传图转换成第 2 步需要的 ./input/sim_sample_WG_h5 目录；若检查到重复物理坐标，先按数据预处理页的方法去重。 家系数与 .def 文件核对：pedigree_and_1240k.sh 中的样本名正则会选中定义文件里所有第 2–5 代后代。训练所用的 6,630 对有亲缘对来自 5 个家系；若 family_sim.def 是 10 个家系模板，产物会包含 10 个家系。请让 def 只定义目标 5 个五代家系，或在后续生成训练配对时只从目标 5 个家系中抽取。 五步跑完到启动训练之间的步骤：脚本直接产出 ori-1240k、LC 填充后的 VCF 以及四组 RS HDF5。启动 rise-train 前，还需用 rise-prepare convert 把 ori-1240k 和 12 套 LC 的 VCF 分别转换为 HDF5，连同四组 RS HDF5 配成 17 个来源目录；再生成样本对、九类标签以及按需开启的 IBD 区间标签文件，并在 JSON 配置中写好 source_dirs、sources、micro_batches 和标签路径。 参数传递范围：run_all.sh 会把命令行位置参数只转发给第 2 步的 RS_augmentation.py；其余 shell 步骤请通过环境变量 INPUT_DIR、OUTPUT_DIR、THREADS 等覆盖路径和线程数。"
+    "text": "每个模拟个体对应 17 套数据集，包括 ori-1240k 一套、RS 及其 E5 增强集合四套和 12 套低覆盖数据。用于 13,260 个样本对训练时，统一转换为模型输入所需的 HDF5 格式。 整理后脚本对应流程输入与主要输出 pedigree_and_1240k.sh家系模拟与 ori-1240k 提取读入家系定义、重组图谱、干涉参数与创始人 VCF，输出后代列表、后代 VCF 和 ori-1240k VCF RS_augmentation.pyRS1 与 RS2 位点重抽及 E5 增强读入全基因组 HDF5，直接输出四组按染色体存储的 HDF5 目录 low_coverage_simulation.sh低覆盖测序 reads 模拟读入后代 VCF、GRCh37 参考序列与质量分布文件，每个体输出 12 套双端 FASTQ low_coverage_process.sh序列处理与基因型似然估计完成去接头、比对、去重复、质量过滤、末端修剪与基因型呼叫，输出含似然的 VCF low_coverage_imputation.sh基因型填充与 1240K 位点提取读入似然 VCF、参考面板与遗传图谱，输出填充后的 1240K VCF run_all.sh顺序执行全部五步前置文件就绪后一键按顺序运行上述五个脚本 输入文件目录树、路径与线程数覆盖方法及运行命令见 脚本 README。 第 1 步到第 2 步之间的转换：第 1 步产出的 sim_sample_descendants.vcf.gz 已按双等位 SNP 过滤。用 rise-prepare convert 把它转换为 ./input/sim_sample_WG_h5 目录后，才能运行第 2 步的 RS_augmentation.py。 .def 家系数核对：第 1 步脚本会选中定义文件里所有第 2–5 代后代。作者方案中的 6,630 对有亲缘对来自 5 个家系；如果你的 def 文件定义了更多家系，请在后续生成配对时只抽取目标 5 个家系。 跑完脚本后的转换与训练配置：用 rise-prepare convert 将 ori-1240k 和 12 套 LC 的 VCF 分别转为 HDF5，与四组 RS HDF5 对应配置中的 source_dirs；样本对、九类标签以及可选 IBD 标签的文件格式与用户自训练完全相同，统一按 数据预处理中的训练数据小节 准备。 参数传递范围：run_all.sh 的位置参数只传给第 2 步的 Python 脚本；其余 shell 步骤通过环境变量 INPUT_DIR、OUTPUT_DIR 和 THREADS 控制。"
   },
   {
     "title": "注意事项 / FAQ",

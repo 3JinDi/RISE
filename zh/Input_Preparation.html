@@ -63,8 +63,7 @@
 
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div itemprop="articleBody">
-              
-<section id="input-preparation">
+              <section id="input-preparation">
 <h1>数据预处理<a class="headerlink" href="#input-preparation" title="链接到本小节标题"></a></h1>
 <p>数据预处理把填充后的 VCF 转换为 RISE 判级与 IBD 轨迹推断所需的 22 个 HDF5 文件，适合使用 GLIMPSE2 填充结果的低覆盖全基因组测序用户以及高密度 SNP 芯片用户。</p>
 <section id="vcf-requirements">
@@ -112,11 +111,44 @@ done &gt; genetic_map_hapmap2_3col.txt
 </section>
 <section id="training-prep">
 <h2>训练数据<a class="headerlink" href="#training-prep" title="链接到本小节标题"></a></h2>
-<p>训练使用 17 套数据版本，它们按三条路线生成而不是全部经过填充：ori-1240k 直接从模拟 VCF 提取 1240K 双等位位点；RS1、RS2 及 E5 错误版本由全基因组模拟 HDF5 抽样加错后直接写成 HDF5；只有 12 套低覆盖 LC 数据经过 reads 模拟、ATLAS 似然估计和 GLIMPSE2 填充后转为 HDF5。完整模拟流程与脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 一章。</p>
-<p>训练除 HDF5 数据外还需要样本对文件 <code class="docutils literal notranslate"><span class="pre">train_pairs.npy</span></code> 和九类亲缘标签文件 <code class="docutils literal notranslate"><span class="pre">train_labels_9c.npy</span></code>。IBD 区间标签通过配置键 <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> 指定，默认示例路径为 <code class="docutils literal notranslate"><span class="pre">ibd_intervals_h5map.npz</span></code>；该文件只在稠密 IBD 损失权重开启时读取，不使用区间标签训练时关闭对应稠密损失权重即可不读此文件。验证集按九个类别分层、以样本对为单位按 9:1 随机留出，默认留出比例 0.1、默认随机种子 42，同一对样本不会同时出现在训练集和验证集中。</p>
-</section>
-</section>
+<p>如果你想用这套架构<strong>从头训练模型或在预训练模型基础上做微调</strong>，请把自己的数据整理为两部分输入：一组按数据来源划分的 HDF5 目录，以及对应的样本对与亲缘标签文件。你只需要知道每个个体的样本 ID、它属于哪个九类亲缘类别 0–8，以及你希望它参加哪几种数据版本。</p>
+<h3 id="train-sources">1. 把你的数据转换为 HDF5 来源目录<a class="headerlink" href="#train-sources" title="链接到本小节标题"></a></h3>
+<p>每个数据来源目录存放<strong>同一批个体在同一种数据条件下的全部 22 条常染色体 HDF5 文件</strong>。请按本页「推理数据」相同的清洗规则和 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert</span></code> 命令完成 VCF 到 HDF5 的转换，并额外确认以下三点：</p>
+<ul class="simple">
+<li><p><strong>22 个文件齐全且命名固定</strong>：目录内包含 <code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> 至 <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code>；若按染色体分批转换到同一输出目录，需确认 22 个文件全部生成。</p></li>
+<li><p><strong>跨染色体样本顺序一致</strong>：所有 22 个 HDF5 文件中的 <code class="docutils literal notranslate"><span class="pre">sample_names</span></code> 顺序必须完全相同，因为训练加载器按同一个行号去切所有染色体；不一致会读错个体。</p></li>
+<li><p><strong>坐标单位为 Morgans</strong>：HDF5 内 <code class="docutils literal notranslate"><span class="pre">genetic_distances</span></code> 为累积 Morgans；用本页标准转换命令生成时会自动完成 cM 到 Morgans 的换算，不要手动把 bp 写进该字段。</p></li>
+</ul>
+<p>按你的数据条件把这些目录组织成“参考视图”和“学生视图”来源，并在 JSON 配置的 <code class="docutils literal notranslate"><span class="pre">source_dirs</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sources</span></code> 中命名：</p>
+<ul class="simple">
+<li><p><strong>只有一套自有数据</strong>：用一个 HDF5 目录作为一个来源即可。</p></li>
+<li><p><strong>同一批个体有多种数据版本</strong>（例如高密度芯片数据为参考、低覆盖填充数据为学生）：分别放在不同目录并各取一个来源名，在 <code class="docutils literal notranslate"><span class="pre">micro_batches</span></code> 中用 <code class="docutils literal notranslate"><span class="pre">teacher_sources</span></code> 和 <code class="docutils literal notranslate"><span class="pre">student_sources</span></code> 指定哪些来源作参考、哪些作学生，<code class="docutils literal notranslate"><span class="pre">pairing</span></code> 可选按顺序配对 <code class="docutils literal notranslate"><span class="pre">index</span></code> 或独立随机配对 <code class="docutils literal notranslate"><span class="pre">independent</span></code>。</p></li>
+<li><p><strong>样本 ID 覆盖约束</strong>：训练一个视图时，样本对的两个个体从同一个来源目录读取。因此，凡是被配置为来源的数据目录，其 HDF5 中都必须包含 <code class="docutils literal notranslate"><span class="pre">train_pairs</span></code> 里出现的全部样本 ID；如果两个目录包含完全不相交的个体，不要放在同一个配置的多个来源里混训，可分阶段用续训方式依次训练。</p></li>
+</ul>
+<h3 id="train-labels">2. 生成样本对和九类标签文件<a class="headerlink" href="#train-labels" title="链接到本小节标题"></a></h3>
+<p>准备两份 NumPy 数组文件，并在 JSON 的 <code class="docutils literal notranslate"><span class="pre">train_pairs</span></code> 与 <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> 中填写路径：样本对文件是形状为 <code class="docutils literal notranslate"><span class="pre">[N, 2]</span></code> 的字符串数组，标签文件是形状为 <code class="docutils literal notranslate"><span class="pre">[N]</span></code> 的整数数组，取值 0 至 8 且与样本对逐行对应。用下面几行代码即可生成：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
 
+# pairs：样本 ID 组成的元组列表，ID 必须与 HDF5 中 sample_names 完全一致
+# labels：与 pairs 逐行对应的九类标签整数（0=无关，1=PO，2=FS，3–8=二级至七级）
+pairs = [("SampleA", "SampleB"), ("SampleC", "SampleD")]
+labels = [1, 3]
+
+np.save("train_pairs.npy", np.array(pairs, dtype=str))        # 形状 [N, 2]
+np.save("train_labels.npy", np.array(labels, dtype=np.int64))  # 形状 [N]
+</pre></div></div>
+<h3 id="train-ibd">3. 可选的 IBD 区间真值标签<a class="headerlink" href="#train-ibd" title="链接到本小节标题"></a></h3>
+<p>如果你有自己的 IBD 区间真值并希望开启稠密 IBD 监督，再准备 IBD 标签 NPZ 并在 JSON 的 <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> 中填写路径，文件包含以下五个键：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr class="row-odd"><th class="head">键名</th><th class="head">形状与类型</th><th class="head">含义</th></tr></thead><tbody><tr><td><code class="docutils literal notranslate"><span class="pre">pair_keys</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_pairs]</span></code> 字符串数组</td><td>样本对键，格式为字典序排序后的“样本A|样本B”</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">pairchr_offset</span></code></td><td>整型数组，长度 22*n_pairs+1</td><td>每对样本在 22 条染色体上的片段偏移索引</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">seg_start_m</span></code>、<code class="docutils literal notranslate"><span class="pre">seg_end_m</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_segments]</span></code>，float32</td><td>区间起止坐标，单位为 Morgans，不是 cM</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">seg_state</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_segments]</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code> 表示 IBD1，<code class="docutils literal notranslate"><span class="pre">2</span></code> 表示 IBD2</td></tr></tbody></table></div>
+<p><strong>没有 IBD 区间真值时可以直接省略这一步</strong>：多数真实数据只有亲缘关系标签而没有逐段 IBD 区间。把 JSON 中的 <code class="docutils literal notranslate"><span class="pre">ibd_lambda</span></code> 和 <code class="docutils literal notranslate"><span class="pre">aux_lambda</span></code> 都设为 <code class="docutils literal notranslate"><span class="pre">0.0</span></code>，并将 <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">""</span></code>，训练就只使用亲缘关系标签监督，完全不读取 IBD 区间文件。</p>
+<h3 id="train-start">4. 训练划分与启动<a class="headerlink" href="#train-start" title="链接到本小节标题"></a></h3>
+<p>训练默认按 <code class="docutils literal notranslate"><span class="pre">val_frac</span></code> 取 0.1，将样本对按九类标签分层随机划分为训练集和验证集，划分发生在扩展数据视图之前，因此同一对样本在不同数据版本下的视图不会同时落入训练集和验证集。请保证标签 0–8 的每个类别在你的 <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> 中至少有一对样本以便分层抽样。如果不想自动留出，也可以通过 <code class="docutils literal notranslate"><span class="pre">val_pairs_file</span></code> 和 <code class="docutils literal notranslate"><span class="pre">val_labels_file</span></code> 指定独立的外部验证文件。</p>
+<p>配置模板可直接参考仓库提供的 <a class="reference external" href="https://github.com/zzbonline2019/RISE/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a>（双来源、关闭 IBD 标签损失的自定义示例）和 <a class="reference external" href="https://github.com/zzbonline2019/RISE/blob/v0.1.1/train/configs/default_config.json">default_config.json</a>（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-train --config your_config.json
+</pre></div></div>
+<p>作者原始模拟训练集的设计思路、各版本参数和可下载模拟脚本见 <a class="reference internal" href="Training_Data.html">训练数据准备</a> 章节；如果你想生成模拟数据来预训练模型，可按那一章的流程操作。</p>
+</section>
+</section>
             </div>
           </div>
 
