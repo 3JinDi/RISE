@@ -15,7 +15,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "使用",
     "pageTitle": "概览",
     "url": "index.html#usage",
-    "text": "可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节： 数据预处理：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 GLIMPSE2 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。 安装：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。 运行：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 结果导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。 运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间逐 bin IBD 结果及由结果提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 输出"
+    "text": "可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节： 数据预处理：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 GLIMPSE2 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。 安装：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。 运行：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 片段导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。 运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出合并后的 IBD 片段明细与样本对汇总；输出文件的格式与字段含义详见 输出"
   },
   {
     "title": "训练说明",
@@ -141,7 +141,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "命令行运行",
     "pageTitle": "运行",
     "url": "Run.html#bash-run",
-    "text": "第 1 步：VCF 与遗传图谱转换为 HDF5（一次性转换） rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data 第 2 步：运行推理。--pair、--pairs、--all 三种指定样本对的方式互斥且必须三选一： # 方式 A：从文件读取多对样本 rise-infer --data my_data --pairs pairs.txt # 方式 B：指定单对样本 rise-infer --data my_data --pair SAMPLE_A SAMPLE_B # 方式 C：全部两两组合（不含自身配对） rise-infer --data my_data --all --out predictions.csv # 组合常用可选参数：增大 GPU 批大小、指定设备、导出逐 bin IBD 结果 rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/ 完整参数表（参数名与默认值与推理模块一致）： 参数默认值说明 --data DIR./my_dataHDF5 目录（相对路径相对于当前工作目录解析） --weights PATH包内内置 RISE.pth模型权重文件，必须是裸 state_dict --pairs FILE（三选一，必填其一）样本对列表文件，每行两个样本名（空白或逗号分隔） --pair A B（三选一）只跑指定的单个样本对 --all（三选一）数据集内所有无序样本两两组合（共 n*(n-1)/2 对，无自身配对） --out PATHpredictions.csv输出分类结果 CSV 的路径 --deviceauto计算设备：auto（有 CUDA 用 CUDA，否则用 CPU）、cpu 或 cuda --batch-size N1每次前向推理的样本对数量（GPU 上可适当调大；注意参数名为连字符）。同一批内样本来自同一 HDF5 目录，各染色体位点数 L_c 相同 --dense-out DIR空字符串（默认关闭）逐 bin IBD 结果 NPZ 的导出目录；设置后按样本对逐个导出 NPZ 文件 推理会在开始前一次性检查所有请求样本名是否存在，缺失的名字合并报告在 ValueError 错误中。 程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；如果设置了 --dense-out，还会打印逐 bin 结果导出目录。"
+    "text": "第 1 步：VCF 与遗传图谱转换为 HDF5（一次性转换） rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data 第 2 步：运行推理。--pair、--pairs、--all 三种指定样本对的方式互斥且必须三选一： # 方式 A：从文件读取多对样本 rise-infer --data my_data --pairs pairs.txt # 方式 B：指定单对样本 rise-infer --data my_data --pair SAMPLE_A SAMPLE_B # 方式 C：全部两两组合（不含自身配对） rise-infer --data my_data --all --out predictions.csv # 组合常用可选参数：增大 GPU 批大小、指定设备、导出 IBD 片段表 rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/ 完整参数表（参数名与默认值与推理模块一致）： 参数默认值说明 --data DIR./my_dataHDF5 目录（相对路径相对于当前工作目录解析） --weights PATH包内内置 RISE.pth模型权重文件，必须是裸 state_dict --pairs FILE（三选一，必填其一）样本对列表文件，每行两个样本名（空白或逗号分隔） --pair A B（三选一）只跑指定的单个样本对 --all（三选一）数据集内所有无序样本两两组合（共 n*(n-1)/2 对，无自身配对） --out PATHpredictions.csv输出分类结果 CSV 的路径 --deviceauto计算设备：auto（有 CUDA 用 CUDA，否则用 CPU）、cpu 或 cuda --batch-size N1每次前向推理的样本对数量（GPU 上可适当调大；注意参数名为连字符）。同一批内样本来自同一 HDF5 目录，各染色体位点数 L_c 相同 --dense-out DIR空字符串（默认关闭）IBD 片段表的导出目录；设置后在该目录下写出合并后的 IBD.details 和 IBD.summary（Tab 分隔文本文件） --min-ibd-cm X0.0合并片段的最小遗传长度阈值（单位 cM；0 表示不过滤；仅在指定 --dense-out 时生效） 推理会在开始前一次性检查所有请求样本名是否存在，缺失的名字合并报告在 ValueError 错误中。 程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；如果设置了 --dense-out，还会打印 IBD 片段表（IBD.details 和 IBD.summary）的导出路径及片段数。"
   },
   {
     "title": "Python 调用",
@@ -156,34 +156,22 @@ window.RISE_SEARCH_INDEX = [
     "text": "使用 --all 时样本对数量按 n(n-1)/2 增长，例如 1,000 个样本会生成约 50 万对。程序会把全部结果行收集在内存中、最后一次性写出 CSV，超大群体请考虑分批拆分样本列表。GPU 显存充足时可调大 --batch-size；参考 12 GB 消费级显卡实测推理峰值显存约 1.26 GiB（小批量基准附近，增大批大小会相应增加占用）。"
   },
   {
-    "title": "输出",
-    "pageTitle": "输出",
-    "url": "Output.html#output",
-    "text": "RISE 的输出覆盖三类信息：逐 bin IBD 结果及由结果提取的片段、九类亲缘关系分类结果，以及模型原始 logits 分数。其中分类 CSV 由 rise-infer（或兼容脚本）直接写出；逐 bin IBD 结果由 --dense-out 导出为 NPZ；logits 可通过 Python 前向计算直接获取。"
-  },
-  {
-    "title": "IBD 结果与片段",
+    "title": "IBD 片段与汇总",
     "pageTitle": "输出",
     "url": "Output.html#ibd-output",
-    "text": "1. 逐 bin IBD 结果（命令行导出）：加上 --dense-out ibd_post/ 后，推理程序为每个样本对写出一个压缩 NPZ 文件，命名为 <样本1>__<样本2>.npz（中间是两个下划线），存放在指定目录中。 每个 NPZ 包含 1–22 号染色体的键（下表中 c 取 1–22）： 键名形状与类型含义 chr{c}_result[N_c, 1]，int64每个 bin 对 [IBD0, IBD1, IBD2] 后验取 argmax 的离散状态：0 = IBD0（不共享），1 = IBD1（共享 1 条），2 = IBD2（共享 2 条） chr{c}_bin_lo_morgan、chr{c}_bin_hi_morgan[N_c]，单位 Morgans每个 bin 的起点与终点累积遗传坐标 chr{c}_bin_lo_bp、chr{c}_bin_hi_bp[N_c]，单位 bp每个 bin 的起点与终点物理坐标；仅当 HDF5 中存在 positions 字段时才写入 NPZ 导出的是 argmax 离散状态，不包含后验概率数组（不再有 chr{c}_prob 字段）。bin 采用模型的 1 cM 原生尺度，相邻 bin 重叠 1 个位点；分箱宽度按当前染色体标记密度自适应计算（目标 1 cM，无法计算时回退宽度为 128 个位点）。读取示例： import numpy as np d = np.load(\"ibd_post/SAMPLE_A__SAMPLE_B.npz\") res_chr1 = d[\"chr1_result\"] # [N_1, 1] int64：0=IBD0，1=IBD1，2=IBD2 lo_cM = d[\"chr1_bin_lo_morgan\"] * 100.0 # Morgans 转成 cM 便于阅读 hi_cM = d[\"chr1_bin_hi_morgan\"] * 100.0"
+    "text": "RISE 的输出覆盖两类信息：合并后的 IBD 片段及样本对汇总，以及九类亲缘关系分类结果。分类 CSV 由 rise-infer直接写出；IBD 片段表由 --dense-out 导出。 设置 --dense-out DIR 后，推理程序会在目录 DIR 下写出两个合并后的 IBD 片段结果文件：IBD.details 和 IBD.summary（Tab 分隔、UTF-8 编码、带表头）。目录不存在时会自动创建。 配套参数 --min-ibd-cm X（单位 cM，默认 0.0）用于过滤过短的片段，仅保留遗传长度 ≥ X cM 的片段；0 表示不过滤。该参数仅在指定 --dense-out 时生效。"
   },
   {
-    "title": "从逐 bin 结果提取 IBD 片段",
+    "title": "输出文件格式",
     "pageTitle": "输出",
     "url": "Output.html#ibd-segments",
-    "text": "推理程序导出的 NPZ 包含逐 bin 离散状态而非片段表格。下面的后处理脚本把连续且状态相同（1 或 2）的相邻 bin 合并为一条片段（分别对应 IBD1 与 IBD2），按最小长度过滤后写出 CSV。 import csv import os import numpy as np def extract_segments(result, lo_m, hi_m, min_cm=8.0): state = np.asarray(result).reshape(-1) # [N_c, 1] -> [N_c]，取值 0/1/2 rows, i, n = [], 0, len(state) while i < n: if state[i] == 0: i += 1 continue j = i while j + 1 < n and state[j + 1] == state[i]: j += 1 start_cM, end_cM = float(lo_m[i]) * 100.0, float(hi_m[j]) * 100.0 length_cM = end_cM - start_cM if length_cM >= min_cm: rows.append((int(state[i]), start_cM, end_cM, length_cM)) i = j + 1 return rows npz_dir = \"ibd_post\" out_csv = \"ibd_segments.csv\" header = [\"sample1\", \"sample2\", \"ch\", \"state\", \"start_cM\", \"end_cM\", \"length_cM\"] with open(out_csv, \"w\", newline=\"\", encoding=\"utf-8\") as f: writer = csv.writer(f) writer.writerow(header) for fn in sorted(os.listdir(npz_dir)): if not fn.endswith(\".npz\"): continue s1, s2 = fn[:-4].split(\"__\", 1) with np.load(os.path.join(npz_dir, fn)) as z: for c in range(1, 23): for st, a, b, L in extract_segments( z[f\"chr{c}_result\"], z[f\"chr{c}_bin_lo_morgan\"], z[f\"chr{c}_bin_hi_morgan\"], min_cm=8.0, ): label = \"IBD1\" if st == 1 else \"IBD2\" writer.writerow([s1, s2, c, label, f\"{a:.4f}\", f\"{b:.4f}\", f\"{L:.4f}\"]) 口径说明 chr{c}_result 是对后验取 argmax 后的状态，不含概率值，因此上面的脚本不做概率阈值判定：默认最小长度 8 cM 与论文片段评测一致，但它不等同于论文的“共享概率 1 − P(IBD0) ≥ 0.9”口径，片段精确率不能直接对应论文数值（在论文 0.9 阈值口径下，0.5%–5% 分型错误率的片段精确率保持在 0.99 以上）。若需按 0.9 阈值提取片段，需通过 Python 前向计算获取三态后验（调用 model(model_in, return_dense=True)，且 model_in 中需包含空占位 ibd_seg 键，返回的 dense['ibd_prob'] 即为各染色体 [B, N_c, 3] 后验）后自行设定阈值。相邻 bin 共享一个位点，边界重叠可按需在后处理中合并或修剪。"
+    "text": "DIR/IBD.details（片段明细，每个片段一行），列格式如下： sample1 sample2 chr start_bp end_bp length_mb start_cm end_cm length_cm IBD_type S_A S_B 1 28001 84001 0.056000 1.8673 5.6019 3.7346 IBD1 S_A S_B 1 84001 126001 0.042000 5.6019 8.4028 2.8009 IBD2 列名含义 sample1、sample2该样本对两个个体的名称 chr染色体编号（1–22） start_bp、end_bp、length_mb物理起点、终点坐标（bp）与物理长度（Mb，保留 6 位小数）；若自定义 HDF5 里没有 positions 字段，这三列写 NA start_cm、end_cm、length_cm累积遗传起点、终点坐标与遗传长度（单位 cM，保留 4 位小数，由 Morgans × 100 得到）；始终有值 IBD_type片段类型：IBD1 或 IBD2 DIR/IBD.summary（样本对汇总，每对一行）：IBD1 和 IBD2 的片段数与遗传长度分开统计，同时给出合计；长度单位均为 cM。没有任何片段的样本对也会保留一行。 sample1 sample2 total_number total_length_cm IBD1_number IBD1_length_cm IBD2_number IBD2_length_cm S_A S_B 2 6.5355 1 3.7346 1 2.8009 S_A S_C 0 0.0000 0 0.0000 0 0.0000 列名含义 sample1、sample2该样本对两个个体的名称 total_number、total_length_cm全部 IBD 片段的总数与总遗传长度（cM） IBD1_number、IBD1_length_cmIBD1 片段的个数与总遗传长度（cM） IBD2_number、IBD2_length_cmIBD2 片段的个数与总遗传长度（cM）"
   },
   {
-    "title": "分类结果（CSV 文件）",
+    "title": "分类结果",
     "pageTitle": "输出",
     "url": "Output.html#classification-output",
-    "text": "推理程序默认把分类结果写入当前目录下的 predictions.csv（可通过 --out 修改路径）。文件为 UTF-8 编码的 CSV，每个样本对一行，包含 13 列： sample1,sample2,pred_class,pred_label,p_unrelated,p_PO,p_FS,p_2nd,p_3rd,p_4th,p_5th,p_6th,p_7th 列名含义 sample1、sample2该样本对两个个体的名称 pred_class预测类别编号，整数 0–8（取概率最大者） pred_label预测类别标签字符串（如 PO、unrelated 等，见下表） p_unrelated 至 p_7th九个类别的 softmax 概率，按 0–8 顺序排列，写出时四舍五入保留 4 位小数 类别编号与标签字符串严格对应如下： 编号标签与概率列名中文含义理论亲缘系数 θ（参考） 0unrelated / p_unrelated无亲缘关系0 1PO / p_PO亲子0.25 2FS / p_FS全同胞0.25 32nd / p_2nd二级亲属0.125 43rd / p_3rd三级亲属0.0625 54th / p_4th四级亲属0.03125 65th / p_5th五级亲属0.015625 76th / p_6th六级亲属0.0078125 87th / p_7th七级亲属0.00390625 注意：亲子（类别 1）与全同胞（类别 2）是两个独立输出类别，尽管同属一级亲属；理论 θ 仅用于辅助理解等级含义。由于概率列保留 4 位小数，极端情况下行内概率相加可能与 1 有微小尾差。"
-  },
-  {
-    "title": "原始 logits 分数",
-    "pageTitle": "输出",
-    "url": "Output.html#logits-output",
-    "text": "模型前向返回的第一个值就是原始 logits（softmax 之前的分数），形状为 [B, 9]，其中 B 为批内样本对数。CSV 中的九个概率列正是由 torch.softmax(logits.float(), dim=-1) 计算后再保留 4 位小数得到的。 如何获取原始 logits 当前推理脚本默认只写出概率 CSV（以及可选的逐 bin 结果 NPZ），没有单独导出 logits 的命令行开关。如需未四舍五入的原始分数（用于自行校准阈值、温度缩放或复核概率），请使用下面的 Python 代码直接保存。 import numpy as np import torch # model：已加载预训练权重并处于评估模式的模型 # model_input：按模型输入规范准备好的一个批次数据 model.eval() with torch.no_grad(): logits = model(model_input)[0].float().cpu().numpy() # 形状 [B, 9] np.save(\"logits.npy\", logits) # 行顺序与输入样本对顺序一致 # 如需自行核对 softmax 概率与预测类别： probs = np.exp(logits - logits.max(axis=1, keepdims=True)) probs /= probs.sum(axis=1, keepdims=True) pred_class = probs.argmax(axis=1)"
+    "text": "推理程序默认把分类结果写入当前目录下的 predictions.csv（可通过 --out 修改路径）。 sample1,sample2,pred_class,pred_label,p_unrelated,p_PO,p_FS,p_2nd,p_3rd,p_4th,p_5th,p_6th,p_7th 列名含义 sample1、sample2该样本对两个个体的名称 pred_class预测类别编号，整数 0–8（取概率最大者） pred_label预测类别标签字符串（如 PO、unrelated 等，见下表） p_unrelated 至 p_7th九个类别的 softmax 概率，按 0–8 顺序排列，写出时四舍五入保留 4 位小数 类别编号与标签字符串严格对应如下： 编号标签与概率列名中文含义理论亲缘系数 θ（参考） 0unrelated / p_unrelated无亲缘关系0 1PO / p_PO亲子0.25 2FS / p_FS全同胞0.25 32nd / p_2nd二级亲属0.125 43rd / p_3rd三级亲属0.0625 54th / p_4th四级亲属0.03125 65th / p_5th五级亲属0.015625 76th / p_6th六级亲属0.0078125 87th / p_7th七级亲属0.00390625"
   },
   {
     "title": "注意事项 / FAQ",

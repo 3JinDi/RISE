@@ -81,9 +81,9 @@
 <ul class="simple">
 <li><p><a class="reference internal" href="Input_Preparation.html">数据预处理</a>：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。</p></li>
 <li><p><a class="reference internal" href="Install.html">安装</a>：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。</p></li>
-<li><p><a class="reference internal" href="Run.html">运行</a>：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 结果导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。</p></li>
+<li><p><a class="reference internal" href="Run.html">运行</a>：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 片段导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。</p></li>
 </ul>
-<p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出个体间逐 bin IBD 结果及由结果提取的片段；输出文件格式、字段含义和原始 logits 的获取方式详见 <a class="reference internal" href="Output.html">输出</a></p>
+<p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可导出合并后的 IBD 片段明细与样本对汇总；输出文件的格式与字段含义详见 <a class="reference internal" href="Output.html">输出</a></p>
 </section><section id="training-guide">
 <h2>训练说明<a class="headerlink" href="#training-guide" title="链接到本小节标题"></a></h2>
 <p>RISE 支持使用自定义数据微调或从头训练模型。训练数据需整理为按条件划分的 HDF5 来源目录、样本对列表与九类亲缘标签文件；开启区间监督时还需准备 IBD 区间标签。具体的 HDF5 规范、来源组织方式与标签文件生成代码见 <a class="reference internal" href="Input_Preparation.html#training-prep">数据预处理章节的训练数据部分</a>。</p>

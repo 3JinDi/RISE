@@ -63,80 +63,51 @@
 
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div itemprop="articleBody">
-              <section id="output">
-<h1>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h1>
-<p>RISE produces three kinds of outputs: per-bin IBD results and segments extracted from them, nine-class relatedness predictions, and raw model logits. Classification CSV is written directly by <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (or the compatibility script); per-bin IBD results are exported as NPZ via <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>; logits are obtained directly from the Python forward pass.</p>
+              <p>RISE produces two kinds of outputs: merged IBD segments with per-pair summaries, and nine-class relatedness predictions. Classification CSV is written directly by <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>, and IBD segment tables are exported via <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>.</p>
 <section id="ibd-output">
-<h2>IBD Results and Segments<a class="headerlink" href="#ibd-output" title="Link to this heading"></a></h2>
-<p><strong>1. Per-bin IBD results (exported from the CLI)</strong>: adding <code class="docutils literal notranslate"><span class="pre">--dense-out ibd_post/</span></code> writes one compressed NPZ file per sample pair named <code class="docutils literal notranslate"><span class="pre">&lt;sample1&gt;__&lt;sample2&gt;.npz</span></code> (two underscores in the middle) into the specified directory.</p>
-<p>Each NPZ contains keys for chromosomes 1–22 (where <code class="docutils literal notranslate"><span class="pre">c</span></code> in the table below runs from <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">22</span></code>):</p>
+<h2>IBD Segments and Summary<a class="headerlink" href="#ibd-output" title="Link to this heading"></a></h2>
+<p>Setting <code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code> writes two merged IBD segment result files into directory <code class="docutils literal notranslate"><span class="pre">DIR</span></code>: <code class="docutils literal notranslate"><span class="pre">IBD.details</span></code> and <code class="docutils literal notranslate"><span class="pre">IBD.summary</span></code> (Tab-separated, UTF-8 encoded, with headers). The directory is created automatically if it does not exist.</p>
+<p>The companion parameter <code class="docutils literal notranslate"><span class="pre">--min-ibd-cm X</span></code> (in cM, default <code class="docutils literal notranslate"><span class="pre">0.0</span></code>) filters out short segments, keeping only segments with genetic length ≥ X cM; <code class="docutils literal notranslate"><span class="pre">0</span></code> disables filtering. It only takes effect when <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code> is set.</p>
+<section id="ibd-segments">
+<h3>Output File Formats<a class="headerlink" href="#ibd-segments" title="Link to this heading"></a></h3>
+<p><strong><code class="docutils literal notranslate"><span class="pre">DIR/IBD.details</span></code> (segment details, one row per segment)</strong>, with these columns:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre>sample1	sample2	chr	start_bp	end_bp	length_mb	start_cm	end_cm	length_cm	IBD_type
+S_A	S_B	1	28001	84001	0.056000	1.8673	5.6019	3.7346	IBD1
+S_A	S_B	1	84001	126001	0.042000	5.6019	8.4028	2.8009	IBD2
+</pre></div></div>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
-<thead><tr class="row-odd"><th class="head">Key</th><th class="head">Shape / dtype</th><th class="head">Meaning</th></tr></thead>
+<thead><tr class="row-odd"><th class="head">Column</th><th class="head">Meaning</th></tr></thead>
 <tbody>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_result</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c, 1]</span></code>, int64</td><td>Discrete per-bin state from <code class="docutils literal notranslate"><span class="pre">argmax</span></code> over <code class="docutils literal notranslate"><span class="pre">[IBD0, IBD1, IBD2]</span></code>: <code class="docutils literal notranslate"><span class="pre">0</span></code> = IBD0 (no sharing), <code class="docutils literal notranslate"><span class="pre">1</span></code> = IBD1 (1 allele shared), <code class="docutils literal notranslate"><span class="pre">2</span></code> = IBD2 (2 alleles shared)</td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_morgan</span></code>, <code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_morgan</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>, Morgans</td><td>Cumulative genetic start and end coordinate of each bin</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_bp</span></code>, <code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_bp</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>, bp</td><td>Physical start and end coordinate of each bin; written <strong>only when <code class="docutils literal notranslate"><span class="pre">positions</span></code> exists in the HDF5</strong></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">sample1</span></code>, <code class="docutils literal notranslate"><span class="pre">sample2</span></code></td><td>Names of the two samples in the pair</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">chr</span></code></td><td>Chromosome number (1–22)</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">start_bp</span></code>, <code class="docutils literal notranslate"><span class="pre">end_bp</span></code>, <code class="docutils literal notranslate"><span class="pre">length_mb</span></code></td><td>Physical start/end coordinates (bp) and physical length (Mb, 6 decimal places); all three are written as <code class="docutils literal notranslate"><span class="pre">NA</span></code> when the custom HDF5 lacks <code class="docutils literal notranslate"><span class="pre">positions</span></code></td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">start_cm</span></code>, <code class="docutils literal notranslate"><span class="pre">end_cm</span></code>, <code class="docutils literal notranslate"><span class="pre">length_cm</span></code></td><td>Cumulative genetic start/end positions and genetic length (in cM, 4 decimal places, computed as Morgans × 100); always present</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">IBD_type</span></code></td><td>Segment state: <code class="docutils literal notranslate"><span class="pre">IBD1</span></code> or <code class="docutils literal notranslate"><span class="pre">IBD2</span></code></td></tr>
 </tbody>
 </table>
 </div>
-<p>The NPZ stores argmax discrete states and does not contain posterior probability arrays (the <code class="docutils literal notranslate"><span class="pre">chr{c}_prob</span></code> field is no longer written). Bins are produced at the native 1 cM scale with adjacent bins overlapping by one site. Bin width adapts to marker density on the chromosome (target 1 cM, falling back to 128 sites if density cannot be estimated). Reading example:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
-
-d = np.load("ibd_post/SAMPLE_A__SAMPLE_B.npz")
-res_chr1 = d["chr1_result"]                     # [N_1, 1] int64: 0=IBD0, 1=IBD1, 2=IBD2
-lo_cM = d["chr1_bin_lo_morgan"] * 100.0         # convert Morgans to cM for readability
-hi_cM = d["chr1_bin_hi_morgan"] * 100.0
+<p><strong><code class="docutils literal notranslate"><span class="pre">DIR/IBD.summary</span></code> (per-pair summary, one row per predicted pair)</strong>: segment counts and genetic lengths are summed separately for IBD1 and IBD2 and also combined as totals. All lengths are in cM. Pairs with zero segments are still included as one row.</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre>sample1	sample2	total_number	total_length_cm	IBD1_number	IBD1_length_cm	IBD2_number	IBD2_length_cm
+S_A	S_B	2	6.5355	1	3.7346	1	2.8009
+S_A	S_C	0	0.0000	0	0.0000	0	0.0000
 </pre></div></div>
-<section id="ibd-segments">
-<h3>Extracting IBD Segments from Per-bin Results<a class="headerlink" href="#ibd-segments" title="Link to this heading"></a></h3>
-<p>The inference command exports per-bin discrete states rather than a segment table. The post-processing script below merges adjacent bins with the same non-zero state (1 or 2) into segments (labeled IBD1 and IBD2, respectively) and applies a minimum-length filter before writing a CSV.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre>import csv
-import os
-import numpy as np
-
-def extract_segments(result, lo_m, hi_m, min_cm=8.0):
-    state = np.asarray(result).reshape(-1)  # [N_c, 1] -&gt; [N_c], values 0/1/2
-    rows, i, n = [], 0, len(state)
-    while i &lt; n:
-        if state[i] == 0:
-            i += 1
-            continue
-        j = i
-        while j + 1 &lt; n and state[j + 1] == state[i]:
-            j += 1
-        start_cM, end_cM = float(lo_m[i]) * 100.0, float(hi_m[j]) * 100.0
-        length_cM = end_cM - start_cM
-        if length_cM &gt;= min_cm:
-            rows.append((int(state[i]), start_cM, end_cM, length_cM))
-        i = j + 1
-    return rows
-
-npz_dir = "ibd_post"
-out_csv = "ibd_segments.csv"
-header = ["sample1", "sample2", "ch", "state", "start_cM", "end_cM", "length_cM"]
-
-with open(out_csv, "w", newline="", encoding="utf-8") as f:
-    writer = csv.writer(f)
-    writer.writerow(header)
-    for fn in sorted(os.listdir(npz_dir)):
-        if not fn.endswith(".npz"):
-            continue
-        s1, s2 = fn[:-4].split("__", 1)
-        with np.load(os.path.join(npz_dir, fn)) as z:
-            for c in range(1, 23):
-                for st, a, b, L in extract_segments(
-                    z[f"chr{c}_result"], z[f"chr{c}_bin_lo_morgan"], z[f"chr{c}_bin_hi_morgan"],
-                    min_cm=8.0,
-                ):
-                    label = "IBD1" if st == 1 else "IBD2"
-                    writer.writerow([s1, s2, c, label, f"{a:.4f}", f"{b:.4f}", f"{L:.4f}"])
-</pre></div></div><div class="admonition warning"><p class="admonition-title">Criterion and length note</p><p><code class="docutils literal notranslate"><span class="pre">chr{c}_result</span></code> stores argmax states rather than probabilities, so the script above applies no probability threshold. The default minimum length of 8 cM matches the paper evaluation, but this is not the paper criterion of shared probability 1 − P(IBD0) ≥ 0.9, and its segment precision cannot be equated with the reported numbers (under the paper 0.9 threshold criterion, segment precision stayed above 0.99 across 0.5%–5% genotyping error rates). To extract segments with a 0.9 probability threshold, obtain the three-state posteriors via a Python forward pass (call <code class="docutils literal notranslate"><span class="pre">model(model_in, return_dense=True)</span></code> with an empty placeholder <code class="docutils literal notranslate"><span class="pre">ibd_seg</span></code> key in <code class="docutils literal notranslate"><span class="pre">model_in</span></code>; <code class="docutils literal notranslate"><span class="pre">dense['ibd_prob']</span></code> gives <code class="docutils literal notranslate"><span class="pre">[B, N_c, 3]</span></code> posteriors per chromosome) and apply the threshold yourself. Adjacent bins overlap by one site, so boundary overlaps can be merged or trimmed in downstream analysis as needed.</p></div>
+<div class="wy-table-responsive">
+<table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">Column</th><th class="head">Meaning</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">sample1</span></code>, <code class="docutils literal notranslate"><span class="pre">sample2</span></code></td><td>Names of the two samples in the pair</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">total_number</span></code>, <code class="docutils literal notranslate"><span class="pre">total_length_cm</span></code></td><td>Total number and total genetic length (cM) of all IBD segments</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">IBD1_number</span></code>, <code class="docutils literal notranslate"><span class="pre">IBD1_length_cm</span></code></td><td>Count and total genetic length (cM) of IBD1 segments</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">IBD2_number</span></code>, <code class="docutils literal notranslate"><span class="pre">IBD2_length_cm</span></code></td><td>Count and total genetic length (cM) of IBD2 segments</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 </section>
 <section id="classification-output">
-<h2>Classification Results (CSV)<a class="headerlink" href="#classification-output" title="Link to this heading"></a></h2>
-<p>By default, classification results are written to <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> in the current directory (change the path with <code class="docutils literal notranslate"><span class="pre">--out</span></code>). The file is UTF-8 CSV with <strong>one row per sample pair</strong> and 13 columns:</p>
+<h2>Classification Results<a class="headerlink" href="#classification-output" title="Link to this heading"></a></h2>
+<p>By default, classification results are written to <code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code> in the current directory (change the path with <code class="docutils literal notranslate"><span class="pre">--out</span></code>).</p>
 <div class="highlight-csv notranslate"><div class="highlight"><pre>sample1,sample2,pred_class,pred_label,p_unrelated,p_PO,p_FS,p_2nd,p_3rd,p_4th,p_5th,p_6th,p_7th
 </pre></div></div>
 <div class="wy-table-responsive">
@@ -167,30 +138,8 @@ with open(out_csv, "w", newline="", encoding="utf-8") as f:
 </tbody>
 </table>
 </div>
-<p>Note that PO (class 1) and FS (class 2) are two separate output classes even though both are first-degree relatives. Expected θ is for interpreting degree of relatedness only. Because probability columns are rounded to 4 decimals, row sums may occasionally differ from 1 by a tiny rounding remainder.</p>
 </section>
-<section id="logits-output">
-<h2>Logits<a class="headerlink" href="#logits-output" title="Link to this heading"></a></h2>
-<p>The first value returned by the model forward pass is <strong>logits</strong> (unnormalized scores before softmax), with shape <code class="docutils literal notranslate"><span class="pre">[B, 9]</span></code> where <code class="docutils literal notranslate"><span class="pre">B</span></code> is the number of sample pairs in the batch. The nine probability columns in the CSV are computed as <code class="docutils literal notranslate"><span class="pre">torch.softmax(logits.float(), dim=-1)</span></code> and rounded to 4 decimals.</p>
-<div class="admonition note"><p class="admonition-title">How to obtain raw logits</p><p>The current inference CLI only writes the probability CSV (and optional per-bin result NPZ files); <strong>there is no CLI switch to export logits directly</strong>. To save unrounded raw scores (for threshold calibration, temperature scaling, or verifying probabilities), use the Python code below.</p></div>
-<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
-import torch
 
-# model: a model with pre-trained weights loaded, set to evaluation mode
-# model_input: one batch of data prepared in the expected model input format
-model.eval()
-with torch.no_grad():
-    logits = model(model_input)[0].float().cpu().numpy()  # shape [B, 9]
-
-np.save("logits.npy", logits)  # row order matches the input sample-pair order
-
-# Optional: verify softmax probabilities and predicted classes yourself
-probs = np.exp(logits - logits.max(axis=1, keepdims=True))
-probs /= probs.sum(axis=1, keepdims=True)
-pred_class = probs.argmax(axis=1)
-</pre></div></div>
-</section>
-</section>
             </div>
           </div>
 
