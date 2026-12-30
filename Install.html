@@ -65,7 +65,7 @@
             <div itemprop="articleBody">
               <section id="install">
 <h1>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h1>
-<p>The steps below target <strong>Linux</strong> (bash shell + Conda). We recommend installing directly from our GitHub repository with pip: <a class="reference external" href="https://github.com/3JinDi/RISE-python">https://github.com/3JinDi/RISE-python</a>. After installation, the commands <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>, <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>, and <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> are available from any directory. Alternatively, you can clone the source and run scripts from the repository root.</p>
+<p>The steps below target <strong>Linux</strong> (bash shell + Conda). We recommend installing directly from our GitHub repository with pip: <a class="reference external" href="https://github.com/3JinDi/RISE-python">https://github.com/3JinDi/RISE-python</a>. After installation, the commands <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>, and <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> are available from any directory. Alternatively, you can clone the source and run scripts from the repository root.</p>
 <section id="environment">
 <h2>Environment<a class="headerlink" href="#environment" title="Link to this heading"></a></h2>
 <p>The table below lists the exact software versions verified during development and training (reference baseline, <strong>not strict minimum lower bounds</strong>). The core requirements are a working PyTorch + CUDA installation and a <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> version compatible with your PyTorch and CUDA builds.</p>
@@ -118,15 +118,15 @@ pip install numpy h5py tqdm einops
 </pre></div></div>
 <p>Once the base environment is ready, install the RISE code using either of the following options:</p>
 <p><strong>Option 1: pip install from GitHub (recommended)</strong>. Prerequisite: <code class="docutils literal notranslate"><span class="pre">git</span></code> installed on your machine (e.g., <code class="docutils literal notranslate"><span class="pre">conda install git</span></code> or your OS package manager) and access to the repository. If the repository is private, use the SSH URL from an environment with authorized access:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install "git+https://github.com/3JinDi/RISE-python.git@v0.1.1"
+<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install "git+https://github.com/3JinDi/RISE-python.git"
 </pre></div></div>
-<p>After installation, three console commands are available from any directory: <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> (data conversion), <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (relatedness inference), and <code class="docutils literal notranslate"><span class="pre">rise-train</span></code> (training). You can also import the model in Python via <code class="docutils literal notranslate"><span class="pre">from rise_ibd import create_ibs_mamba_model</span></code>.</p>
+<p>After installation, two console commands are available from any directory: <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> (data conversion), <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (relatedness inference). You can also import the model in Python via <code class="docutils literal notranslate"><span class="pre">from rise_ibd import create_ibs_mamba_model</span></code>.</p>
 <p><strong>Option 2: clone and run scripts directly (no pip install required)</strong>. Run the compatibility scripts from the repository root:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre>git clone https://github.com/3JinDi/RISE-python.git
 cd RISE-python
 pip install -r requirements.txt
 </pre></div></div>
-<p>After installing dependencies this way, run <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>, <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code>, and <code class="docutils literal notranslate"><span class="pre">python train/train.py</span></code> from the repository root; they delegate to the exact same package implementation.</p>
+<p>After installing dependencies this way, run <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>, <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code> from the repository root; they delegate to the exact same package implementation.</p>
 </section>
 <section id="mamba-extension">
 <h2>mamba-ssm Extension<a class="headerlink" href="#mamba-extension" title="Link to this heading"></a></h2>

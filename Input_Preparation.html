@@ -81,21 +81,22 @@ bcftools concat -f vcf_list.txt -Oz -o merged22.vcf.gz
 bcftools index -t -f merged22.vcf.gz
 </pre></div></div>
 </section>
-<section id="genetic-map-requirements">
-<h2>Genetic map preparation<a class="headerlink" href="#genetic-map-requirements" title="Link to this heading"></a></h2>
-<p>Conversion requires <code class="docutils literal notranslate"><span class="pre">--map</span></code> pointing to a <strong>three-column</strong> genetic map file in <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> format (chromosome, physical position in bp, cumulative genetic distance in cM). RISE does not ship a default genetic map. The map build must match the VCF build; RISE benchmarks use the GRCh37 HapMap Phase II map. With a header, columns are matched by name; without a header, columns are read in the order <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>. Coordinates outside the map span take the nearest endpoint value, and distances are stored as Morgans in the output HDF5 files.</p>
-<p>The official NCBI HapMap Phase II GRCh37 archive is directly downloadable. Its raw files have four columns (<code class="docutils literal notranslate"><span class="pre">Chromosome Position(bp) Rate(cM/Mb) Map(cM)</span></code>), so convert them to the three-column headerless layout with the commands below:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>wget -O genetic_map_HapMapII_GRCh37.tar.gz https://ftp.ncbi.nlm.nih.gov/hapmap/recombination/2011-01_phaseII_B37/genetic_map_HapMapII_GRCh37.tar.gz
-tar -xzf genetic_map_HapMapII_GRCh37.tar.gz
+<section id="genetic-map-requirements"><h2>Genetic map preparation<a class="headerlink" href="#genetic-map-requirements" title="Link to this heading"></a></h2>
+<p>Conversion requires <code class="docutils literal notranslate"><span class="pre">--map</span></code> pointing to a three-column genetic map file in <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> format (chromosome ID, physical position in bp, cumulative genetic distance in cM), covering chromosomes 1–22. The map genome build must match the VCF build, and RISE does not ship a default genetic map.</p>
+<p>The official genetic map download link is <a class="reference external" href="https://github.com/odelaneau/shapeit4/tree/master/maps">https://github.com/odelaneau/shapeit4/tree/master/maps</a>. Use <code class="docutils literal notranslate"><span class="pre">genetic_maps.b37.tar.gz</span></code> for GRCh37 and <code class="docutils literal notranslate"><span class="pre">genetic_maps.b38.tar.gz</span></code> for GRCh38. The archive contains per-chromosome files named <code class="docutils literal notranslate"><span class="pre">chr1.b37.gmap.gz</span></code> through <code class="docutils literal notranslate"><span class="pre">chr22.b37.gmap.gz</span></code> (b37 package). Each file is Tab-separated text with header <code class="docutils literal notranslate"><span class="pre">pos chr cM</span></code>: physical position, chromosome ID, and genetic distance in that column order.</p>
+<p>For GRCh37, the commands below download and extract the archive, strip headers, reorder columns to <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>, and concatenate all 22 chromosomes into a single map file <code class="docutils literal notranslate"><span class="pre">genetic_map_3col.txt</span></code> that the converter reads directly:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz
+tar -xzf genetic_maps.b37.tar.gz
 for c in $(seq 1 22); do
-    awk -v c="$c" 'NR &gt; 1 &amp;&amp; NF &gt;= 4 { print c, $2, $4 }' "genetic_map_GRCh37_chr${c}.txt"
-done &gt; genetic_map_hapmap2_3col.txt
-</pre></div></div>
-</section>
+    gzip -dc "chr${c}.b37.gmap.gz" | awk 'NR &gt; 1 &amp;&amp; NF == 3 { print $2, $1, $3 }'
+done &gt; genetic_map_3col.txt
+</pre></div></div><p>Pass the resulting file to the conversion command via <code class="docutils literal notranslate"><span class="pre">--map genetic_map_3col.txt</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data
+</pre></div></div></section>
 <section id="conversion-command">
 <h2>Standard conversion command<a class="headerlink" href="#conversion-command" title="Link to this heading"></a></h2>
 <p>After pip installation, run the converter from any directory (without pip install, use <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py convert ...</span></code> from the repository root in place of <code class="docutils literal notranslate"><span class="pre">rise-prepare convert ...</span></code>):</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_hapmap2_3col.txt --out my_data
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data
 </pre></div></div>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
@@ -108,44 +109,6 @@ done &gt; genetic_map_hapmap2_3col.txt
 </tbody>
 </table>
 </div>
-</section>
-<section id="training-prep">
-<h2>Training data<a class="headerlink" href="#training-prep" title="Link to this heading"></a></h2>
-<p>If you want to use this architecture to <strong>train a model from scratch or fine-tune it on your own data</strong>, organize your data into two kinds of inputs: a set of HDF5 directories grouped by data condition or version, plus matching sample-pair and relationship-label files. You only need sample IDs, the class label 0–8 for each pair, and the data versions you want to train with.</p>
-<h3 id="train-sources">1. Convert your data into HDF5 source directories<a class="headerlink" href="#train-sources" title="Link to this heading"></a></h3>
-<p>Each source directory holds <strong>all 22 autosomal HDF5 files for the same set of individuals under one data condition</strong>. Convert your VCFs with <code class="docutils literal notranslate"><span class="pre">rise-prepare convert</span></code> using the same cleaning and conversion rules as <a class="reference internal" href="Input_Preparation.html#conversion-command">inference data on this page</a>, and verify three points:</p>
-<ul class="simple">
-<li><p><strong>All 22 files present with fixed names</strong>: the directory contains <code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> through <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code>; if you convert chromosome by chromosome into one output directory, confirm all 22 files are generated.</p></li>
-<li><p><strong>Identical sample order across chromosomes</strong>: <code class="docutils literal notranslate"><span class="pre">sample_names</span></code> must be in the exact same order in every one of the 22 HDF5 files, because the training reader slices every chromosome by row index. Mismatched order would silently read the wrong individuals.</p></li>
-<li><p><strong>Morgans for genetic distances</strong>: <code class="docutils literal notranslate"><span class="pre">genetic_distances</span></code> inside HDF5 must be cumulative Morgans. The standard <code class="docutils literal notranslate"><span class="pre">rise-prepare convert</span></code> command handles cM-to-Morgans conversion automatically; never write physical positions in bp into this field.</p></li>
-</ul>
-<p>Organize these directories into reference and student versions for your experiment and name them in <code class="docutils literal notranslate"><span class="pre">source_dirs</span></code> and <code class="docutils literal notranslate"><span class="pre">sources</span></code> in your JSON configuration:</p>
-<ul class="simple">
-<li><p><strong>Only one dataset of your own</strong>: use a single HDF5 directory as one source.</p></li>
-<li><p><strong>Multiple versions of the same individuals</strong> such as clean chip data as reference and imputed low-coverage data as the target: put them in separate directories with distinct source names, and set <code class="docutils literal notranslate"><span class="pre">teacher_sources</span></code> and <code class="docutils literal notranslate"><span class="pre">student_sources</span></code> in <code class="docutils literal notranslate"><span class="pre">micro_batches</span></code>. Choose <code class="docutils literal notranslate"><span class="pre">pairing</span></code> as <code class="docutils literal notranslate"><span class="pre">index</span></code> for aligned pairing by index or <code class="docutils literal notranslate"><span class="pre">independent</span></code> for independent random pairing.</p></li>
-<li><p><strong>Sample ID coverage requirement</strong>: within any training view, both members of a sample pair are read from the same source directory. Therefore every directory used as a source in your configuration must contain all sample IDs appearing in <code class="docutils literal notranslate"><span class="pre">train_pairs</span></code> inside its HDF5 <code class="docutils literal notranslate"><span class="pre">sample_names</span></code>. If two directories contain completely disjoint individuals, do not mix them across sources in one configuration; train in sequential stages with checkpoint resumption instead.</p></li>
-</ul>
-<h3 id="train-labels">2. Generate pair and nine-class label files<a class="headerlink" href="#train-labels" title="Link to this heading"></a></h3>
-<p>Create two NumPy array files and point <code class="docutils literal notranslate"><span class="pre">train_pairs</span></code> and <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> in the JSON to their paths: a string array of shape <code class="docutils literal notranslate"><span class="pre">[N, 2]</span></code> for sample pairs and an integer array of shape <code class="docutils literal notranslate"><span class="pre">[N]</span></code> with values 0 to 8 aligned row by row. Generate them with:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
-
-# pairs: list of sample-ID tuples matching sample_names in your HDF5 files
-# labels: integer class labels aligned with pairs (0=unrelated, 1=PO, 2=FS, 3-8=2nd to 7th degree)
-pairs = [("SampleA", "SampleB"), ("SampleC", "SampleD")]
-labels = [1, 3]
-
-np.save("train_pairs.npy", np.array(pairs, dtype=str))        # shape [N, 2]
-np.save("train_labels.npy", np.array(labels, dtype=np.int64))  # shape [N]
-</pre></div></div>
-<h3 id="train-ibd">3. Optional IBD interval ground-truth labels<a class="headerlink" href="#train-ibd" title="Link to this heading"></a></h3>
-<p>Prepare an IBD label NPZ and set <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> in the JSON only if you have ground-truth IBD intervals and want to enable dense IBD supervision. The archive must contain five keys:</p>
-<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr class="row-odd"><th class="head">Key</th><th class="head">Shape and dtype</th><th class="head">Meaning</th></tr></thead><tbody><tr><td><code class="docutils literal notranslate"><span class="pre">pair_keys</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_pairs]</span></code> string array</td><td>Pair key formed by lexicographically sorted sample names joined with |</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">pairchr_offset</span></code></td><td>Integer array of length 22*n_pairs+1</td><td>Segment-array offsets for each pair across the 22 chromosomes</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">seg_start_m</span></code>, <code class="docutils literal notranslate"><span class="pre">seg_end_m</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_segments]</span></code>, float32</td><td>Interval start and end coordinates in Morgans, not cM</td></tr><tr><td><code class="docutils literal notranslate"><span class="pre">seg_state</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[n_segments]</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code> = IBD1, <code class="docutils literal notranslate"><span class="pre">2</span></code> = IBD2</td></tr></tbody></table></div>
-<p><strong>You can skip this file entirely when you have no interval labels</strong>: most real datasets provide pedigree relationship labels without segment-level IBD truth. Set both <code class="docutils literal notranslate"><span class="pre">ibd_lambda</span></code> and <code class="docutils literal notranslate"><span class="pre">aux_lambda</span></code> to <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and set <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> to <code class="docutils literal notranslate"><span class="pre">""</span></code>. Training then uses relationship labels only and never reads an IBD interval file.</p>
-<h3 id="train-start">4. Train-validation split and starting training<a class="headerlink" href="#train-start" title="Link to this heading"></a></h3>
-<p>By default <code class="docutils literal notranslate"><span class="pre">val_frac</span></code> is 0.1, holding out 10% of sample pairs stratified by the nine labels. Splitting happens before data-view expansion, so views of the same pair under different data conditions never appear in both training and validation sets. Make sure each class 0 to 8 has at least one pair in <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> for stratified sampling. Instead of automatic holdout, you can supply independent external validation files via <code class="docutils literal notranslate"><span class="pre">val_pairs_file</span></code> and <code class="docutils literal notranslate"><span class="pre">val_labels_file</span></code>.</p>
-<p>For configuration templates, see <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a> in the repository (a two-source example with IBD label losses disabled) and <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/default_config.json">default_config.json</a> (our full 17-source default configuration). After editing paths and source names in your JSON, start training with:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-train --config your_config.json
-</pre></div></div>
 </section>
 </section>
             </div>

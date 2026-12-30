@@ -2,6 +2,8 @@
 
 RISE 项目静态文档站。
 
-- 主页链接：<https://3jindi.github.io/RISE/>
-- 代码链接：<https://github.com/3JinDi/RISE-python>
-- 实验链接：<https://github.com/3JinDi/RISE-experiments>
+在线访问：<https://3jindi.github.io/RISE/>
+
+- English（默认）：`/`（根目录）
+- 中文版：`/zh/`
+- 仓库地址：<https://github.com/3JinDi/RISE>
