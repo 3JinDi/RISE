@@ -65,58 +65,56 @@
             <div itemprop="articleBody">
               <section id="output">
 <h1>Output<a class="headerlink" href="#output" title="Link to this heading"></a></h1>
-<p>RISE produces three kinds of outputs: IBD posteriors and segments, nine-class relatedness predictions, and raw model logits. Classification CSV is written directly by <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (or the compatibility script); IBD posteriors are exported as NPZ via <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>; logits are obtained directly from the Python forward pass.</p>
+<p>RISE produces three kinds of outputs: per-bin IBD results and segments extracted from them, nine-class relatedness predictions, and raw model logits. Classification CSV is written directly by <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> (or the compatibility script); per-bin IBD results are exported as NPZ via <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>; logits are obtained directly from the Python forward pass.</p>
 <section id="ibd-output">
-<h2>IBD Posteriors and Segments<a class="headerlink" href="#ibd-output" title="Link to this heading"></a></h2>
-<p><strong>1. Per-bin IBD posteriors (exported from the CLI)</strong>: adding <code class="docutils literal notranslate"><span class="pre">--dense-out ibd_post/</span></code> writes one compressed NPZ file per sample pair named <code class="docutils literal notranslate"><span class="pre">&lt;sample1&gt;__&lt;sample2&gt;.npz</span></code> (two underscores in the middle) into the specified directory.</p>
+<h2>IBD Results and Segments<a class="headerlink" href="#ibd-output" title="Link to this heading"></a></h2>
+<p><strong>1. Per-bin IBD results (exported from the CLI)</strong>: adding <code class="docutils literal notranslate"><span class="pre">--dense-out ibd_post/</span></code> writes one compressed NPZ file per sample pair named <code class="docutils literal notranslate"><span class="pre">&lt;sample1&gt;__&lt;sample2&gt;.npz</span></code> (two underscores in the middle) into the specified directory.</p>
 <p>Each NPZ contains keys for chromosomes 1–22 (where <code class="docutils literal notranslate"><span class="pre">c</span></code> in the table below runs from <code class="docutils literal notranslate"><span class="pre">1</span></code> to <code class="docutils literal notranslate"><span class="pre">22</span></code>):</p>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
-<thead><tr class="row-odd"><th class="head">Key</th><th class="head">Shape / unit</th><th class="head">Meaning</th></tr></thead>
+<thead><tr class="row-odd"><th class="head">Key</th><th class="head">Shape / dtype</th><th class="head">Meaning</th></tr></thead>
 <tbody>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_prob</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c, 3]</span></code></td><td>Three-state posterior per bin on that chromosome, ordered <code class="docutils literal notranslate"><span class="pre">[IBD0, IBD1, IBD2]</span></code></td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_result</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c, 1]</span></code>, int64</td><td>Discrete per-bin state from <code class="docutils literal notranslate"><span class="pre">argmax</span></code> over <code class="docutils literal notranslate"><span class="pre">[IBD0, IBD1, IBD2]</span></code>: <code class="docutils literal notranslate"><span class="pre">0</span></code> = IBD0 (no sharing), <code class="docutils literal notranslate"><span class="pre">1</span></code> = IBD1 (1 allele shared), <code class="docutils literal notranslate"><span class="pre">2</span></code> = IBD2 (2 alleles shared)</td></tr>
 <tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_morgan</span></code>, <code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_morgan</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>, Morgans</td><td>Cumulative genetic start and end coordinate of each bin</td></tr>
 <tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">chr{c}_bin_lo_bp</span></code>, <code class="docutils literal notranslate"><span class="pre">chr{c}_bin_hi_bp</span></code></td><td><code class="docutils literal notranslate"><span class="pre">[N_c]</span></code>, bp</td><td>Physical start and end coordinate of each bin; written <strong>only when <code class="docutils literal notranslate"><span class="pre">positions</span></code> exists in the HDF5</strong></td></tr>
 </tbody>
 </table>
 </div>
-<p>Bins are produced at the native 1 cM scale with adjacent bins overlapping by one site. Bin width adapts to marker density on the chromosome (target 1 cM, falling back to 128 sites if density cannot be estimated). Reading example:</p>
+<p>The NPZ stores argmax discrete states and does not contain posterior probability arrays (the <code class="docutils literal notranslate"><span class="pre">chr{c}_prob</span></code> field is no longer written). Bins are produced at the native 1 cM scale with adjacent bins overlapping by one site. Bin width adapts to marker density on the chromosome (target 1 cM, falling back to 128 sites if density cannot be estimated). Reading example:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
 
 d = np.load("ibd_post/SAMPLE_A__SAMPLE_B.npz")
-prob_chr1 = d["chr1_prob"]                      # [N_1, 3]: [P(IBD0), P(IBD1), P(IBD2)]
+res_chr1 = d["chr1_result"]                     # [N_1, 1] int64: 0=IBD0, 1=IBD1, 2=IBD2
 lo_cM = d["chr1_bin_lo_morgan"] * 100.0         # convert Morgans to cM for readability
 hi_cM = d["chr1_bin_hi_morgan"] * 100.0
 </pre></div></div>
 <section id="ibd-segments">
-<h3>Extracting IBD Segments from Posteriors<a class="headerlink" href="#ibd-segments" title="Link to this heading"></a></h3>
-<p>The inference command exports per-bin posterior NPZ files rather than a segment table. The post-processing script below extracts segments using the paper evaluation criterion: a bin is called shared when 1 minus its IBD0 posterior is at least 0.9, assigned to IBD1 or IBD2 according to the larger of the two posteriors, and merged only with adjacent bins of the same state before a minimum-length filter is applied.</p>
+<h3>Extracting IBD Segments from Per-bin Results<a class="headerlink" href="#ibd-segments" title="Link to this heading"></a></h3>
+<p>The inference command exports per-bin discrete states rather than a segment table. The post-processing script below merges adjacent bins with the same non-zero state (1 or 2) into segments (labeled IBD1 and IBD2, respectively) and applies a minimum-length filter before writing a CSV.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre>import csv
 import os
 import numpy as np
 
-def extract_segments(prob, lo_m, hi_m, threshold=0.9, min_cm=8.0):
-    p_shared = 1.0 - prob[:, 0]
-    state = prob[:, 1:].argmax(axis=1) + 1
-    called = p_shared &gt;= threshold
-    rows, i, n = [], 0, len(called)
+def extract_segments(result, lo_m, hi_m, min_cm=8.0):
+    state = np.asarray(result).reshape(-1)  # [N_c, 1] -&gt; [N_c], values 0/1/2
+    rows, i, n = [], 0, len(state)
     while i &lt; n:
-        if not called[i]:
+        if state[i] == 0:
             i += 1
             continue
         j = i
-        while j + 1 &lt; n and called[j + 1] and state[j + 1] == state[i]:
+        while j + 1 &lt; n and state[j + 1] == state[i]:
             j += 1
         start_cM, end_cM = float(lo_m[i]) * 100.0, float(hi_m[j]) * 100.0
         length_cM = end_cM - start_cM
         if length_cM &gt;= min_cm:
-            rows.append((int(state[i]), start_cM, end_cM, length_cM, float(p_shared[i:j + 1].mean())))
+            rows.append((int(state[i]), start_cM, end_cM, length_cM))
         i = j + 1
     return rows
 
 npz_dir = "ibd_post"
 out_csv = "ibd_segments.csv"
-header = ["sample1", "sample2", "ch", "state", "start_cM", "end_cM", "length_cM", "mean_prob"]
+header = ["sample1", "sample2", "ch", "state", "start_cM", "end_cM", "length_cM"]
 
 with open(out_csv, "w", newline="", encoding="utf-8") as f:
     writer = csv.writer(f)
@@ -127,13 +125,13 @@ with open(out_csv, "w", newline="", encoding="utf-8") as f:
         s1, s2 = fn[:-4].split("__", 1)
         with np.load(os.path.join(npz_dir, fn)) as z:
             for c in range(1, 23):
-                for st, a, b, L, mp in extract_segments(
-                    z[f"chr{c}_prob"], z[f"chr{c}_bin_lo_morgan"], z[f"chr{c}_bin_hi_morgan"],
-                    threshold=0.9, min_cm=8.0,
+                for st, a, b, L in extract_segments(
+                    z[f"chr{c}_result"], z[f"chr{c}_bin_lo_morgan"], z[f"chr{c}_bin_hi_morgan"],
+                    min_cm=8.0,
                 ):
                     label = "IBD1" if st == 1 else "IBD2"
-                    writer.writerow([s1, s2, c, label, f"{a:.4f}", f"{b:.4f}", f"{L:.4f}", f"{mp:.4f}"])
-</pre></div></div><div class="admonition warning"><p class="admonition-title">Criterion and length note</p><p>The script defaults of threshold 0.9 and minimum length 8 cM match the paper evaluation criterion, under which segment precision stayed above 0.99 across 0.5%–5% genotyping error rates and retaining segments longer than 8 cM is recommended. Lowering the threshold or merging across IBD states produces different precision from the reported figures. Adjacent bins overlap by one site, so boundary overlaps can be merged or trimmed in downstream analysis as needed.</p></div>
+                    writer.writerow([s1, s2, c, label, f"{a:.4f}", f"{b:.4f}", f"{L:.4f}"])
+</pre></div></div><div class="admonition warning"><p class="admonition-title">Criterion and length note</p><p><code class="docutils literal notranslate"><span class="pre">chr{c}_result</span></code> stores argmax states rather than probabilities, so the script above applies no probability threshold. The default minimum length of 8 cM matches the paper evaluation, but this is not the paper criterion of shared probability 1 − P(IBD0) ≥ 0.9, and its segment precision cannot be equated with the reported numbers (under the paper 0.9 threshold criterion, segment precision stayed above 0.99 across 0.5%–5% genotyping error rates). To extract segments with a 0.9 probability threshold, obtain the three-state posteriors via a Python forward pass (call <code class="docutils literal notranslate"><span class="pre">model(model_in, return_dense=True)</span></code> with an empty placeholder <code class="docutils literal notranslate"><span class="pre">ibd_seg</span></code> key in <code class="docutils literal notranslate"><span class="pre">model_in</span></code>; <code class="docutils literal notranslate"><span class="pre">dense['ibd_prob']</span></code> gives <code class="docutils literal notranslate"><span class="pre">[B, N_c, 3]</span></code> posteriors per chromosome) and apply the threshold yourself. Adjacent bins overlap by one site, so boundary overlaps can be merged or trimmed in downstream analysis as needed.</p></div>
 </section>
 </section>
 <section id="classification-output">
@@ -174,7 +172,7 @@ with open(out_csv, "w", newline="", encoding="utf-8") as f:
 <section id="logits-output">
 <h2>Logits<a class="headerlink" href="#logits-output" title="Link to this heading"></a></h2>
 <p>The first value returned by the model forward pass is <strong>logits</strong> (unnormalized scores before softmax), with shape <code class="docutils literal notranslate"><span class="pre">[B, 9]</span></code> where <code class="docutils literal notranslate"><span class="pre">B</span></code> is the number of sample pairs in the batch. The nine probability columns in the CSV are computed as <code class="docutils literal notranslate"><span class="pre">torch.softmax(logits.float(), dim=-1)</span></code> and rounded to 4 decimals.</p>
-<div class="admonition note"><p class="admonition-title">How to obtain raw logits</p><p>The current inference CLI only writes the probability CSV (and optional posterior NPZ files); <strong>there is no CLI switch to export logits directly</strong>. To save unrounded raw scores (for threshold calibration, temperature scaling, or verifying probabilities), use the Python code below.</p></div>
+<div class="admonition note"><p class="admonition-title">How to obtain raw logits</p><p>The current inference CLI only writes the probability CSV (and optional per-bin result NPZ files); <strong>there is no CLI switch to export logits directly</strong>. To save unrounded raw scores (for threshold calibration, temperature scaling, or verifying probabilities), use the Python code below.</p></div>
 <div class="highlight-python notranslate"><div class="highlight"><pre>import numpy as np
 import torch
 

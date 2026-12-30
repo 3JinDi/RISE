@@ -91,7 +91,7 @@ rise-infer --data my_data --pair SAMPLE_A SAMPLE_B
 # 方式 C：全部两两组合（不含自身配对）
 rise-infer --data my_data --all --out predictions.csv
 
-# 组合常用可选参数：增大 GPU 批大小、指定设备、导出逐 bin IBD 后验
+# 组合常用可选参数：增大 GPU 批大小、指定设备、导出逐 bin IBD 结果
 rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_post/
 </pre></div></div>
 <p>完整参数表（参数名与默认值与推理模块一致）：</p>
@@ -107,13 +107,13 @@ rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense
 <tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--out PATH</span></code></td><td><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></td><td>输出分类结果 CSV 的路径</td></tr>
 <tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--device</span></code></td><td><code class="docutils literal notranslate"><span class="pre">auto</span></code></td><td>计算设备：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（有 CUDA 用 CUDA，否则用 CPU）、<code class="docutils literal notranslate"><span class="pre">cpu</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cuda</span></code></td></tr>
 <tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--batch-size N</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code></td><td>每次前向推理的样本对数量（GPU 上可适当调大；注意参数名为连字符）。同一批内样本来自同一 HDF5 目录，各染色体位点数 <code class="docutils literal notranslate"><span class="pre">L_c</span></code> 相同</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td>空字符串（默认关闭）</td><td>逐 bin IBD 三态后验 NPZ 的导出目录；设置后按样本对逐个导出 NPZ 文件</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td>空字符串（默认关闭）</td><td>逐 bin IBD 结果 NPZ 的导出目录；设置后按样本对逐个导出 NPZ 文件</td></tr>
 </tbody>
 </table>
 </div>
 <ul class="simple">
 <li><p>推理会在开始前一次性检查所有请求样本名是否存在，缺失的名字合并报告在 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> 错误中。</p></li>
-<li><p>程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；如果设置了 <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>，还会打印后验导出目录。</p></li>
+<li><p>程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；如果设置了 <code class="docutils literal notranslate"><span class="pre">--dense-out</span></code>，还会打印逐 bin 结果导出目录。</p></li>
 </ul>
 </section>
 <section id="python-run">
