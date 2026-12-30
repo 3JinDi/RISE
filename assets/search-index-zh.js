@@ -3,7 +3,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "概览",
     "pageTitle": "概览",
     "url": "index.html#overview",
-    "text": "RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——同时生成多尺度 IBD 后验分布，用于支持下游片段分析与结果解读。此外，它在具有挑战性的数据上仍保持优异表现，包括来自古 DNA 和降解样本的基因型、低覆盖度测序经填充得到的基因型，以及基因分型错误率较高的数据集。 项目内容 代码仓库https://github.com/3JinDi/RISE-code，发布版本 v0.1.1 预训练权重随包内置权重 RISE.pth 为裸 state_dict 格式，安装后自动加载，SHA-256 为 7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd"
+    "text": "RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——同时生成多尺度 IBD 后验分布，用于支持下游片段分析与结果解读。此外，它在具有挑战性的数据上仍保持优异表现，包括来自古 DNA 和降解样本的基因型、低覆盖度测序经填充得到的基因型，以及基因分型错误率较高的数据集。 项目内容 代码仓库https://github.com/3JinDi/RISE-python，发布版本 v0.1.1 预训练权重随包内置权重 RISE.pth 为裸 state_dict 格式，安装后自动加载，SHA-256 为 7e7a7a54da54d465fa0f27ce66c3a2e2d82557618674caddf1871adf529a7cfd"
   },
   {
     "title": "适用范围",
@@ -27,7 +27,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "安装",
     "pageTitle": "安装",
     "url": "Install.html#install",
-    "text": "以下安装步骤面向 Linux 环境（bash 终端 + Conda）。推荐通过 pip 直接从 GitHub 安装代码仓库：https://github.com/3JinDi/RISE-code。安装完成后可在任意目录使用 rise-prepare、rise-infer、rise-train 命令；也可以选择克隆源码在仓库根目录直接运行。"
+    "text": "以下安装步骤面向 Linux 环境（bash 终端 + Conda）。推荐通过 pip 直接从 GitHub 安装代码仓库：https://github.com/3JinDi/RISE-python。安装完成后可在任意目录使用 rise-prepare、rise-infer、rise-train 命令；也可以选择克隆源码在仓库根目录直接运行。"
   },
   {
     "title": "运行环境",
@@ -45,7 +45,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "安装步骤",
     "pageTitle": "安装",
     "url": "Install.html#basic-install",
-    "text": "conda create -n rise python=3.12 conda activate rise # 安装 PyTorch（示例为 CUDA 13.0 构建，请按本机 CUDA 版本选择对应 index-url） pip install torch --index-url https://download.pytorch.org/whl/cu130 # 安装基础依赖 pip install numpy h5py tqdm einops 基础环境准备好后，任选以下一种方式获取并安装 RISE 代码： 方式一：pip 直接从 GitHub 安装（推荐）。前提：机器已安装 git（例如 conda install git 或用系统包管理器安装），并且仓库可公开访问（若仓库仍处于私有状态，则需在有访问权限的环境中改用 SSH 地址）： pip install \"git+https://github.com/3JinDi/RISE-code.git@v0.1.1\" 安装完成后即可在任何目录使用三个命令行入口：rise-prepare（数据转换）、rise-infer（亲缘推理）、rise-train（训练），也可以在 Python 中执行 from rise_ibd import create_ibs_mamba_model 导入模型。 方式二：克隆仓库并直接使用脚本（无需 pip 安装）。在仓库根目录执行兼容脚本： git clone https://github.com/3JinDi/RISE-code.git cd RISE-code pip install -r requirements.txt 方式二安装依赖后，在仓库根目录可使用 python inference/prepare_data.py、python inference/predict.py、python train/train.py（它们内部调用与包内完全相同的实现）。"
+    "text": "conda create -n rise python=3.12 conda activate rise # 安装 PyTorch（示例为 CUDA 13.0 构建，请按本机 CUDA 版本选择对应 index-url） pip install torch --index-url https://download.pytorch.org/whl/cu130 # 安装基础依赖 pip install numpy h5py tqdm einops 基础环境准备好后，任选以下一种方式获取并安装 RISE 代码： 方式一：pip 直接从 GitHub 安装（推荐）。前提：机器已安装 git（例如 conda install git 或用系统包管理器安装），并且仓库可公开访问（若仓库仍处于私有状态，则需在有访问权限的环境中改用 SSH 地址）： pip install \"git+https://github.com/3JinDi/RISE-python.git@v0.1.1\" 安装完成后即可在任何目录使用三个命令行入口：rise-prepare（数据转换）、rise-infer（亲缘推理）、rise-train（训练），也可以在 Python 中执行 from rise_ibd import create_ibs_mamba_model 导入模型。 方式二：克隆仓库并直接使用脚本（无需 pip 安装）。在仓库根目录执行兼容脚本： git clone https://github.com/3JinDi/RISE-python.git cd RISE-python pip install -r requirements.txt 方式二安装依赖后，在仓库根目录可使用 python inference/prepare_data.py、python inference/predict.py、python train/train.py（它们内部调用与包内完全相同的实现）。"
   },
   {
     "title": "mamba-ssm 扩展说明",
@@ -231,6 +231,6 @@ window.RISE_SEARCH_INDEX = [
     "title": "联系方式",
     "pageTitle": "实验室简介与联系方式",
     "url": "Lab.html#contact",
-    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作与数据使用方面的问题，欢迎通过以下方式联系我们。 GitHub 仓库主页：https://github.com/3JinDi/RISE-code 问题与缺陷反馈（Issues）：https://github.com/3JinDi/RISE-code/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。"
+    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作与数据使用方面的问题，欢迎通过以下方式联系我们。 GitHub 仓库主页：https://github.com/3JinDi/RISE-python 问题与缺陷反馈（Issues）：https://github.com/3JinDi/RISE-python/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。"
   }
 ];

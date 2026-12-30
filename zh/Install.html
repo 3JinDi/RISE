@@ -52,7 +52,7 @@
               <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
               <li class="breadcrumb-item active">安装</li>
               <li class="wy-breadcrumbs-aside">
-                <a href="https://github.com/3JinDi/RISE-code" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+                <a href="https://github.com/3JinDi/RISE-python" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
               </li>
               <li class="wy-breadcrumbs-aside lang-aside">
                 <a class="lang-switch-link" href="../Install.html">English</a>
@@ -65,7 +65,7 @@
             <div itemprop="articleBody">
               <section id="install">
 <h1>安装<a class="headerlink" href="#install" title="链接到本小节标题"></a></h1>
-<p>以下安装步骤面向 <strong>Linux</strong> 环境（bash 终端 + Conda）。推荐通过 pip 直接从 GitHub 安装代码仓库：<a class="reference external" href="https://github.com/3JinDi/RISE-code">https://github.com/3JinDi/RISE-code</a>。安装完成后可在任意目录使用 <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-train</span></code> 命令；也可以选择克隆源码在仓库根目录直接运行。</p>
+<p>以下安装步骤面向 <strong>Linux</strong> 环境（bash 终端 + Conda）。推荐通过 pip 直接从 GitHub 安装代码仓库：<a class="reference external" href="https://github.com/3JinDi/RISE-python">https://github.com/3JinDi/RISE-python</a>。安装完成后可在任意目录使用 <code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-train</span></code> 命令；也可以选择克隆源码在仓库根目录直接运行。</p>
 <section id="environment">
 <h2>运行环境<a class="headerlink" href="#environment" title="链接到本小节标题"></a></h2>
 <p>下表为开发/训练时使用并已验证的软件版本（参考基准，<strong>并非严格的最低版本下限</strong>）。核心要求是 PyTorch 与 CUDA 可用，且 <code class="docutils literal notranslate"><span class="pre">mamba-ssm</span></code> 的版本与 PyTorch / CUDA 相匹配。</p>
@@ -118,12 +118,12 @@ pip install numpy h5py tqdm einops
 </pre></div></div>
 <p>基础环境准备好后，任选以下一种方式获取并安装 RISE 代码：</p>
 <p><strong>方式一：pip 直接从 GitHub 安装（推荐）</strong>。前提：机器已安装 <code class="docutils literal notranslate"><span class="pre">git</span></code>（例如 <code class="docutils literal notranslate"><span class="pre">conda install git</span></code> 或用系统包管理器安装），并且仓库可公开访问（若仓库仍处于私有状态，则需在有访问权限的环境中改用 SSH 地址）：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install "git+https://github.com/3JinDi/RISE-code.git@v0.1.1"
+<div class="highlight-bash notranslate"><div class="highlight"><pre>pip install "git+https://github.com/3JinDi/RISE-python.git@v0.1.1"
 </pre></div></div>
 <p>安装完成后即可在任何目录使用三个命令行入口：<code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code>（数据转换）、<code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>（亲缘推理）、<code class="docutils literal notranslate"><span class="pre">rise-train</span></code>（训练），也可以在 Python 中执行 <code class="docutils literal notranslate"><span class="pre">from rise_ibd import create_ibs_mamba_model</span></code> 导入模型。</p>
 <p><strong>方式二：克隆仓库并直接使用脚本（无需 pip 安装）</strong>。在仓库根目录执行兼容脚本：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>git clone https://github.com/3JinDi/RISE-code.git
-cd RISE-code
+<div class="highlight-bash notranslate"><div class="highlight"><pre>git clone https://github.com/3JinDi/RISE-python.git
+cd RISE-python
 pip install -r requirements.txt
 </pre></div></div>
 <p>方式二安装依赖后，在仓库根目录可使用 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>、<code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code>、<code class="docutils literal notranslate"><span class="pre">python train/train.py</span></code>（它们内部调用与包内完全相同的实现）。</p>

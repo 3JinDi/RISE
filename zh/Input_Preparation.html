@@ -52,7 +52,7 @@
               <li><a href="index.html" class="icon icon-home" aria-label="首页"></a></li>
               <li class="breadcrumb-item active">数据预处理</li>
               <li class="wy-breadcrumbs-aside">
-                <a href="https://github.com/3JinDi/RISE-code" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
+                <a href="https://github.com/3JinDi/RISE-python" class="fa fa-github" title="前往 GitHub 仓库"> Edit on GitHub</a>
               </li>
               <li class="wy-breadcrumbs-aside lang-aside">
                 <a class="lang-switch-link" href="../Input_Preparation.html">English</a>
@@ -143,7 +143,7 @@ np.save("train_labels.npy", np.array(labels, dtype=np.int64))  # 形状 [N]
 <p><strong>没有 IBD 区间真值时可以直接省略这一步</strong>：多数真实数据只有亲缘关系标签而没有逐段 IBD 区间。把 JSON 中的 <code class="docutils literal notranslate"><span class="pre">ibd_lambda</span></code> 和 <code class="docutils literal notranslate"><span class="pre">aux_lambda</span></code> 都设为 <code class="docutils literal notranslate"><span class="pre">0.0</span></code>，并将 <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">""</span></code>，训练就只使用亲缘关系标签监督，完全不读取 IBD 区间文件。</p>
 <h3 id="train-start">4. 训练划分与启动<a class="headerlink" href="#train-start" title="链接到本小节标题"></a></h3>
 <p>训练默认按 <code class="docutils literal notranslate"><span class="pre">val_frac</span></code> 取 0.1，将样本对按九类标签分层随机划分为训练集和验证集，划分发生在扩展数据视图之前，因此同一对样本在不同数据版本下的视图不会同时落入训练集和验证集。请保证标签 0–8 的每个类别在你的 <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> 中至少有一对样本以便分层抽样。如果不想自动留出，也可以通过 <code class="docutils literal notranslate"><span class="pre">val_pairs_file</span></code> 和 <code class="docutils literal notranslate"><span class="pre">val_labels_file</span></code> 指定独立的外部验证文件。</p>
-<p>配置模板可直接参考仓库提供的 <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a>（双来源、关闭 IBD 标签损失的自定义示例）和 <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/default_config.json">default_config.json</a>（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练：</p>
+<p>配置模板可直接参考仓库提供的 <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a>（双来源、关闭 IBD 标签损失的自定义示例）和 <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/default_config.json">default_config.json</a>（作者默认 17 来源配置）。修改好 JSON 中的路径与来源名后启动训练：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre>rise-train --config your_config.json
 </pre></div></div>
 </section>

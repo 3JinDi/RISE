@@ -52,7 +52,7 @@
               <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
               <li class="breadcrumb-item active">Data Preprocessing</li>
               <li class="wy-breadcrumbs-aside">
-                <a href="https://github.com/3JinDi/RISE-code" class="fa fa-github" title="View on GitHub"> Edit on GitHub</a>
+                <a href="https://github.com/3JinDi/RISE-python" class="fa fa-github" title="View on GitHub"> Edit on GitHub</a>
               </li>
               <li class="wy-breadcrumbs-aside lang-aside">
                 <a class="lang-switch-link" href="zh/Input_Preparation.html">中文</a>
@@ -143,7 +143,7 @@ np.save("train_labels.npy", np.array(labels, dtype=np.int64))  # shape [N]
 <p><strong>You can skip this file entirely when you have no interval labels</strong>: most real datasets provide pedigree relationship labels without segment-level IBD truth. Set both <code class="docutils literal notranslate"><span class="pre">ibd_lambda</span></code> and <code class="docutils literal notranslate"><span class="pre">aux_lambda</span></code> to <code class="docutils literal notranslate"><span class="pre">0.0</span></code> and set <code class="docutils literal notranslate"><span class="pre">ibd_labels</span></code> to <code class="docutils literal notranslate"><span class="pre">""</span></code>. Training then uses relationship labels only and never reads an IBD interval file.</p>
 <h3 id="train-start">4. Train-validation split and starting training<a class="headerlink" href="#train-start" title="Link to this heading"></a></h3>
 <p>By default <code class="docutils literal notranslate"><span class="pre">val_frac</span></code> is 0.1, holding out 10% of sample pairs stratified by the nine labels. Splitting happens before data-view expansion, so views of the same pair under different data conditions never appear in both training and validation sets. Make sure each class 0 to 8 has at least one pair in <code class="docutils literal notranslate"><span class="pre">train_labels</span></code> for stratified sampling. Instead of automatic holdout, you can supply independent external validation files via <code class="docutils literal notranslate"><span class="pre">val_pairs_file</span></code> and <code class="docutils literal notranslate"><span class="pre">val_labels_file</span></code>.</p>
-<p>For configuration templates, see <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a> in the repository (a two-source example with IBD label losses disabled) and <a class="reference external" href="https://github.com/3JinDi/RISE-code/blob/v0.1.1/train/configs/default_config.json">default_config.json</a> (our full 17-source default configuration). After editing paths and source names in your JSON, start training with:</p>
+<p>For configuration templates, see <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/example_custom_config.json">example_custom_config.json</a> in the repository (a two-source example with IBD label losses disabled) and <a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/v0.1.1/train/configs/default_config.json">default_config.json</a> (our full 17-source default configuration). After editing paths and source names in your JSON, start training with:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre>rise-train --config your_config.json
 </pre></div></div>
 </section>
