@@ -18,6 +18,12 @@ window.RISE_SEARCH_INDEX = [
     "text": "You can run RISE using Python functions imported from the package. The three chapters below cover data preprocessing, installation, and running the model: Data Preprocessing: covers converting prepared data into the HDF5 input format read by the model. Input data should be prepared on human reference genome build GRCh37, with all SNP positions corresponding to this reference build. For users starting from low-coverage sequencing reads or published BAM files, we recommend generating GPs through the imputation workflow used in our benchmarks (GLIMPSE2 with the 1000 Genomes Project Phase 3 reference panel); performance with other imputation methods or reference panels has not yet been systematically evaluated. Install: environment setup on Linux with Conda, matching PyTorch to your CUDA version, and core dependency installation, with both pip installation from GitHub and source-clone options. It also covers mamba-ssm extension installation and common build issues, plus GPU memory guidelines and a model smoke test to verify the setup. Run: explains how pre-trained weights are loaded and how to run predictions using a pair-list file, a single pair, or all pairwise combinations. It covers flags for device, batch size, output paths, and IBD state export, with complete examples for both the command line and Python calls. Each run returns the predicted relationship class and probabilities across the nine categories for every sample pair, and exports per-bin IBD state NPZ files by default. File formats and column definitions are described in Output"
   },
   {
+    "title": "License",
+    "pageTitle": "Overview",
+    "url": "index.html#license",
+    "text": "RISE is released under the MIT License; please retain the copyright and license notice when using or redistributing the code. Model weights are distributed together with the code under the same license."
+  },
+  {
     "title": "Install",
     "pageTitle": "Install",
     "url": "Install.html#install",
@@ -81,7 +87,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "Genetic map preparation",
     "pageTitle": "Data Preprocessing",
     "url": "Input_Preparation.html#genetic-map-requirements",
-    "text": "Conversion requires --map pointing to a three-column genetic map file in chr pos cM format (chromosome ID, physical position in bp, cumulative genetic distance in cM), covering chromosomes 1–22. The map genome build must match the VCF build, and RISE does not ship a default genetic map. The official genetic map download link is https://github.com/odelaneau/shapeit4/tree/master/maps. Use genetic_maps.b37.tar.gz for GRCh37 and genetic_maps.b38.tar.gz for GRCh38. The archive contains per-chromosome files named chr1.b37.gmap.gz through chr22.b37.gmap.gz (b37 package). Each file is Tab-separated text with header pos chr cM: physical position, chromosome ID, and genetic distance in that column order. For GRCh37, the commands below download and extract the archive, strip headers, reorder columns to chr pos cM, and concatenate all 22 chromosomes into a single map file genetic_map_3col.txt that the converter reads directly: curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz tar -xzf genetic_maps.b37.tar.gz for c in $(seq 1 22); do gzip -dc \"chr${c}.b37.gmap.gz\" | awk 'NR > 1 && NF == 3 { print $2, $1, $3 }' done > genetic_map_3col.txt Pass the resulting file to the conversion command via --map genetic_map_3col.txt: rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data"
+    "text": "Conversion requires --map pointing to a three-column genetic map file in chr pos cM format (chromosome ID, physical position in bp, cumulative genetic distance in cM), covering chromosomes 1–22. The map genome build must match the VCF build, and RISE does not ship a default genetic map. The official genetic map download link is https://github.com/odelaneau/shapeit4/tree/master/maps. Use genetic_maps.b37.tar.gz for GRCh37. The archive contains per-chromosome files named chr1.b37.gmap.gz through chr22.b37.gmap.gz. Each file is Tab-separated text with header pos chr cM: physical position, chromosome ID, and genetic distance in that column order. For GRCh37, the commands below download and extract the archive, strip headers, reorder columns to chr pos cM, and concatenate all 22 chromosomes into a single map file genetic_map_3col.txt that the converter reads directly: curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz tar -xzf genetic_maps.b37.tar.gz for c in $(seq 1 22); do gzip -dc \"chr${c}.b37.gmap.gz\" | awk 'NR > 1 && NF == 3 { print $2, $1, $3 }' done > genetic_map_3col.txt Pass the resulting file to the conversion command via --map genetic_map_3col.txt: rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data"
   },
   {
     "title": "Standard conversion command",
@@ -150,12 +156,6 @@ window.RISE_SEARCH_INDEX = [
     "text": "RISE is well suited to high-density SNP array data: provide all sites of the panel. In addition to 1240K, other common SNP panels were evaluated in the paper. Important MAF (minor allele frequency) filtering is unnecessary and not recommended. The converter itself does not perform MAF, missingness, or HWE filtering, and the model was trained on unfiltered site sets in which low-frequency variants still carry relatedness information. Removing sites by a MAF cutoff beforehand shifts input composition away from what the model expects. Note, however, that no biological QC does not mean data quality does not matter: multiallelic sites, indels, duplicate physical positions, or malformed GP values cause the entire file to be rejected. Perform this basic site cleaning before conversion."
   },
   {
-    "title": "Should I fine-tune for custom populations or SNP panels?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#transfer-learning",
-    "text": "For custom-designed SNP panels or data from specific population backgrounds, evaluate the pre-trained model on your own data first; if performance does not meet your needs, fine-tune with your own labeled data (training code is in the separate RISE-experiments repository, started via training/train.py). Configuration: training accepts a JSON file via --config your_config.json to override built-in defaults, including data sources source_dirs, pairs train_pairs, labels train_labels, teacher/student pairings micro_batches, and loss weights. Precedence is CLI overrides above JSON, and JSON above built-in defaults. Without IBD interval labels: if your training data lacks ground-truth interval labels, disable the corresponding dense loss weights in your configuration so missing labels are not mistaken for zero sharing. Fine-tuning weight initialization 1) The training script trains from random initialization by default and does not automatically load the pre-trained weights RISE.pth. Its --resume option only accepts a full training checkpoint containing model weights, optimizer state, and epoch — do not pass a bare state_dict file to it. To fine-tune starting from released weights, load the state dict into the model explicitly in your training setup via model.load_state_dict(...) (bundled weight path inside the inference package is rise_ibd/weights/RISE.pth). Official fine-tuning config template: Use the files in the RISE-experiments repository example_custom_config.json (two-source example with IBD label losses disabled) and default_config.json (full default multi-source configuration)2) After fine-tuning, before running prediction, extract model_state_dict into a bare state_dict file as described in Pre-trained Weights."
-  },
-  {
     "title": "Is phasing required? What if I only have GT and no GP?",
     "pageTitle": "Notes / FAQ",
     "url": "FAQ.html#phasing-gt-gp",
@@ -186,9 +186,15 @@ window.RISE_SEARCH_INDEX = [
     "text": ""
   },
   {
+    "title": "Affiliation",
+    "pageTitle": "About the Lab",
+    "url": "Lab.html#about-lab",
+    "text": "Department and addressDepartment of Forensic Genetics, West China School of Basic Medical Sciences & Forensic Medicine, Sichuan University, Chengdu, 610041 Sichuan, PR China Corresponding authorsHaibo Luo, Feng Song"
+  },
+  {
     "title": "Contact",
     "pageTitle": "About the Lab",
     "url": "Lab.html#contact",
-    "text": "If you encounter a bug when using RISE, have questions about input formats or parameters, or wish to discuss collaborations, please reach out through the channels below. GitHub repository: https://github.com/3JinDi/RISE-python Bug reports and questions (Issues): https://github.com/3JinDi/RISE-python/issues. When opening an issue, please include your data type (WGS or SNP array, panel name), Python, PyTorch, and mamba-ssm versions, the full error log, and the exact command you ran."
+    "text": "If you encounter a bug when using RISE, have questions about input formats or parameters, or wish to discuss collaborations, please reach out through the channels below. Email: 191732271@qq.com GitHub repository: https://github.com/3JinDi/RISE-python Bug reports and questions (Issues): https://github.com/3JinDi/RISE-python/issues. When opening an issue, please include your data type (WGS or SNP array, panel name), Python, PyTorch, and mamba-ssm versions, the full error log, and the exact command you ran."
   }
 ];

@@ -18,6 +18,12 @@ window.RISE_SEARCH_INDEX = [
     "text": "可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节： 数据预处理：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 GRCh37 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 GLIMPSE2 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。 安装：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。 运行：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 状态导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。 运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并默认导出逐 bin IBD 状态 NPZ；输出文件的格式与字段含义详见 输出"
   },
   {
+    "title": "开源许可",
+    "pageTitle": "概览",
+    "url": "index.html#license",
+    "text": "RISE 代码采用 MIT 许可证发布；使用和再分发代码时请保留版权与许可声明。模型权重随代码一同提供，同样适用该许可证。"
+  },
+  {
     "title": "安装",
     "pageTitle": "安装",
     "url": "Install.html#install",
@@ -81,7 +87,7 @@ window.RISE_SEARCH_INDEX = [
     "title": "遗传图谱准备",
     "pageTitle": "数据预处理",
     "url": "Input_Preparation.html#genetic-map-requirements",
-    "text": "转换必须通过 --map 提供遗传图谱文件，格式为三列 chr pos cM（染色体编号、物理位置 bp、累积遗传距离 cM），1–22 号染色体均需包含。图谱坐标版本必须与 VCF 一致，程序本身不附带默认图谱。 官方提供的遗传图谱下载地址：https://github.com/odelaneau/shapeit4/tree/master/maps。其中 genetic_maps.b37.tar.gz 对应 GRCh37，genetic_maps.b38.tar.gz 对应 GRCh38。压缩包内是按染色体分开的 chr1.b37.gmap.gz 至 chr22.b37.gmap.gz 文件（以 b37 包为例），每个文件为 Tab 分隔文本，首行表头为 pos chr cM，列顺序为物理位置、染色体编号、遗传距离。 下面命令以 GRCh37 为例下载并解压压缩包，去掉各文件表头后把列顺序重排为 chr pos cM，合并输出一个转换器可直接读取的图谱文件 genetic_map_3col.txt： curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz tar -xzf genetic_maps.b37.tar.gz for c in $(seq 1 22); do gzip -dc \"chr${c}.b37.gmap.gz\" | awk 'NR > 1 && NF == 3 { print $2, $1, $3 }' done > genetic_map_3col.txt 整理完成后通过 --map genetic_map_3col.txt 传入转换命令即可使用： rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data"
+    "text": "转换必须通过 --map 提供遗传图谱文件，格式为三列 chr pos cM（染色体编号、物理位置 bp、累积遗传距离 cM），1–22 号染色体均需包含。图谱坐标版本必须与 VCF 一致，程序本身不附带默认图谱。 官方提供的遗传图谱下载地址：https://github.com/odelaneau/shapeit4/tree/master/maps。其中 genetic_maps.b37.tar.gz 对应 GRCh37。压缩包内是按染色体分开的 chr1.b37.gmap.gz 至 chr22.b37.gmap.gz 文件，每个文件为 Tab 分隔文本，首行表头为 pos chr cM，列顺序为物理位置、染色体编号、遗传距离。 下面命令以 GRCh37 为例下载并解压压缩包，去掉各文件表头后把列顺序重排为 chr pos cM，合并输出一个转换器可直接读取的图谱文件 genetic_map_3col.txt： curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz tar -xzf genetic_maps.b37.tar.gz for c in $(seq 1 22); do gzip -dc \"chr${c}.b37.gmap.gz\" | awk 'NR > 1 && NF == 3 { print $2, $1, $3 }' done > genetic_map_3col.txt 整理完成后通过 --map genetic_map_3col.txt 传入转换命令即可使用： rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data"
   },
   {
     "title": "标准转换命令",
@@ -150,12 +156,6 @@ window.RISE_SEARCH_INDEX = [
     "text": "RISE 适合高密度 SNP 芯片数据：对于高密度芯片，提供该面板的全部位点即可。论文除 1240K 外也测试了其他常见 SNP 面板的表现。 重要提示 无需也不建议做 MAF（次要等位基因频率）过滤。转换工具本身不会进行 MAF、缺失率或哈温平衡过滤；模型训练使用的就是未做 MAF 过滤的位点集合，低频位点同样携带亲缘关系信息。自行预先用 MAF 阈值删掉位点会偏离模型习惯的输入位点构成。 但请注意“不做质控不等于数据质量不重要”：多等位位点、插入缺失变异、重复物理坐标或畸形 GP 会导致整个文件报错被拒绝，请在转换前完成这些基础位点清洗。"
   },
   {
-    "title": "自定义人群或面板需要迁移训练吗？",
-    "pageTitle": "注意事项 / FAQ",
-    "url": "FAQ.html#transfer-learning",
-    "text": "如果是自行开发的 SNP 面板或特殊人群数据，建议先在自己的数据上评估模型表现；如果不满足需求，可以使用自身数据对模型做迁移微调（训练代码位于独立仓库 RISE-experiments，脚本入口为 training/train.py）。 配置方式：训练入口支持通过 --config your_config.json 覆盖内置默认配置，自定义数据来源 source_dirs、样本对 train_pairs、标签 train_labels、微批次配对方式 micro_batches 以及各损失项权重。优先级为：命令行参数高于 JSON 配置，JSON 配置高于内置默认值。 没有 IBD 区间标签时：如果你的训练数据没有区间真值标签，请在配置文件中关闭对应的稠密监督损失权重，避免程序把缺失标签误当成无共享片段。 微调权重初始化注意事项 1) 训练脚本默认从头随机初始化训练，不会自动加载预训练权重 RISE.pth；它的 --resume 参数只接受包含模型权重、优化器状态和训练轮数的完整训练 checkpoint，不能直接接收裸 state_dict 权重文件。若要从发布权重初始化做微调，需要在训练代码构建模型后手动调用 model.load_state_dict(...) 加载权重（推理包内置权重路径为 rise_ibd/weights/RISE.pth）。微调配置模板：见 RISE-experiments 仓库的 example_custom_config.json（双来源、关闭 IBD 标签损失的自定义示例）与 default_config.json（默认多来源完整配置）2) 微调结束后，用推理命令预测前，请按 运行页的预训练权重说明 把 checkpoint 里的模型权重提取为裸 state_dict 文件。"
-  },
-  {
     "title": "需要定相吗？只有 GT 没有 GP 能跑吗？",
     "pageTitle": "注意事项 / FAQ",
     "url": "FAQ.html#phasing-gt-gp",
@@ -186,9 +186,15 @@ window.RISE_SEARCH_INDEX = [
     "text": ""
   },
   {
+    "title": "单位信息",
+    "pageTitle": "实验室简介与联系方式",
+    "url": "Lab.html#about-lab",
+    "text": "所属单位与地址Department of Forensic Genetics, West China School of Basic Medical Sciences & Forensic Medicine, Sichuan University, Chengdu, 610041 Sichuan, PR China 通讯作者Haibo Luo、Feng Song"
+  },
+  {
     "title": "联系方式",
     "pageTitle": "实验室简介与联系方式",
     "url": "Lab.html#contact",
-    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作与数据使用方面的问题，欢迎通过以下方式联系我们。 GitHub 仓库主页：https://github.com/3JinDi/RISE-python 问题与缺陷反馈（Issues）：https://github.com/3JinDi/RISE-python/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。"
+    "text": "如果您在使用 RISE 时遇到程序错误、对输入格式或参数有疑问，或有合作方面的问题，欢迎通过以下方式联系我们。 电子邮件：191732271@qq.com GitHub 仓库主页：https://github.com/3JinDi/RISE-python 问题与缺陷反馈（Issues）：https://github.com/3JinDi/RISE-python/issues。提交问题时建议附上：数据类型（全基因组测序或芯片、SNP 面板）、Python、PyTorch 与 mamba-ssm 版本、完整报错日志以及运行的命令。"
   }
 ];
