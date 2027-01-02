@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
           <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
 </ul>
         </div>
       </div>
@@ -63,58 +63,40 @@
 
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div itemprop="articleBody">
-              
-<section id="run">
+              <section id="run">
 <h1>运行<a class="headerlink" href="#run" title="链接到本小节标题"></a></h1>
-<p>本页说明如何使用 RISE 进行预测。pip 安装后可在<strong>任意目录</strong>直接使用 <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code>；相对路径（如 <code class="docutils literal notranslate"><span class="pre">./my_data</span></code>、<code class="docutils literal notranslate"><span class="pre">./predictions.csv</span></code>）相对于当前工作目录解析。未 pip 安装时，在仓库根目录可将 <code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">python inference/predict.py</span></code>、<code class="docutils literal notranslate"><span class="pre">rise-prepare</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py</span></code>。</p>
-<section id="pre-trained-weights">
-<h2>预训练权重<a class="headerlink" href="#pre-trained-weights" title="链接到本小节标题"></a></h2>
-<p>发布权重文件为 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code>，随包内置在 <code class="docutils literal notranslate"><span class="pre">rise_ibd/weights/RISE.pth</span></code>（源码仓库路径：<a class="reference external" href="https://github.com/3JinDi/RISE-python/blob/main/src/rise_ibd/weights/RISE.pth">src/rise_ibd/weights/RISE.pth</a>）。它是<strong>裸 state_dict 字典</strong>（参数名到张量的映射），以 <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>、<code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 加载。不指定 <code class="docutils literal notranslate"><span class="pre">--weights</span></code> 时，<code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 在任何目录下都会自动加载这份包内权重。</p>
-<p>SHA-256 校验值：<code class="docutils literal notranslate"><span class="pre">e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52</span></code>。若不使用包内权重，可通过 <code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code> 指定其他权重文件。</p>
-<div class="admonition warning"><p class="admonition-title">权重格式注意事项</p><p><code class="docutils literal notranslate"><span class="pre">rise-infer</span></code> 不会自动解包训练脚本（<code class="docutils literal notranslate"><span class="pre">training/train.py</span></code>，来自 <a class="reference external" href="https://github.com/3JinDi/RISE-experiments">RISE-experiments</a> 仓库）保存的完整 checkpoint。如果你要加载自己训练得到的 <code class="docutils literal notranslate"><span class="pre">checkpoint_best.pth.tar</span></code>，请先用以下代码把其中的 <code class="docutils literal notranslate"><span class="pre">model_state_dict</span></code> 提取成裸 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 文件，再通过 <code class="docutils literal notranslate"><span class="pre">--weights</span></code> 传入：</p><div class="highlight-python notranslate"><div class="highlight"><pre>import torch
-ckpt = torch.load('checkpoints/rise/checkpoint_best.pth.tar', map_location='cpu', weights_only=False)
-torch.save(ckpt['model_state_dict'], 'my_weights.pth')
-</pre></div></div><p>随后使用 <code class="docutils literal notranslate"><span class="pre">--weights my_weights.pth</span></code> 指定该文件。另外，推理命令按默认结构参数（九类、特征通道宽 256 等）构建模型；若训练时修改了结构维度，需要同步调整模型构建参数才能加载。</p></div>
+<section id="conversion-command"><h2>数据转换<a class="headerlink" href="#conversion-command" title="链接到本小节标题"></a></h2>
+<p>将 VCF 与遗传图谱转换为 HDF5 输入目录（生成 22 个染色体文件）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data
+</pre></div></div>
+<div class="wy-table-responsive"><table class="docutils align-default">
+<thead><tr class="row-odd"><th class="head">参数</th><th class="head">必填</th><th class="head">说明</th></tr></thead>
+<tbody>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--vcf PATH</span></code></td><td>是</td><td>输入 VCF 文件路径（支持 .vcf 或 .vcf.gz）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--map PATH</span></code></td><td>是</td><td>遗传图谱文件路径（三列 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code> 或带 <code class="docutils literal notranslate"><span class="pre">pos chr cM</span></code> 表头）</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--out DIR</span></code></td><td>是</td><td>输出 HDF5 目录</td></tr>
+</tbody></table></div>
 </section>
-<section id="bash-run">
-<h2>命令行运行<a class="headerlink" href="#bash-run" title="链接到本小节标题"></a></h2>
-<p><strong>第 1 步：VCF 与遗传图谱转换为 HDF5（一次性转换）</strong></p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data
+<section id="pre-trained-weights"><h2>预训练权重<a class="headerlink" href="#pre-trained-weights" title="链接到本小节标题"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre>import torch; model.load_state_dict(torch.load("RISE.pth", map_location="cpu", weights_only=True))  # 加载权重（默认使用包内 RISE.pth）
+import hashlib; print(hashlib.sha256(open("RISE.pth", "rb").read()).hexdigest())  # 权重校验，期望 SHA-256: e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52
 </pre></div></div>
-<p><strong>第 2 步：运行推理</strong>。<code class="docutils literal notranslate"><span class="pre">--pair</span></code>、<code class="docutils literal notranslate"><span class="pre">--pairs</span></code>、<code class="docutils literal notranslate"><span class="pre">--all</span></code> 三种指定样本对的方式互斥且必须三选一：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre># 方式 A：从文件读取多对样本
-rise-infer --data my_data --pairs pairs.txt
-
-# 方式 B：指定单对样本
-rise-infer --data my_data --pair SAMPLE_A SAMPLE_B
-
-# 方式 C：全部两两组合（不含自身配对）
-rise-infer --data my_data --all --out predictions.csv
-
-# 组合常用可选参数：增大 GPU 批大小、指定设备、指定 IBD 状态导出目录
-rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_states/
+</section>
+<section id="bash-run"><h2>运行推理<a class="headerlink" href="#bash-run" title="链接到本小节标题"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-infer --data my_data --all
 </pre></div></div>
-<p>完整参数表（参数名与默认值与推理模块一致）：</p>
-<div class="wy-table-responsive">
-<table class="docutils align-default">
+<div class="wy-table-responsive"><table class="docutils align-default">
 <thead><tr class="row-odd"><th class="head">参数</th><th class="head">默认值</th><th class="head">说明</th></tr></thead>
 <tbody>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--data DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">./my_data</span></code></td><td>HDF5 目录（相对路径相对于当前工作目录解析）</td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code></td><td>包内内置 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code></td><td>模型权重文件，必须是裸 state_dict</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--pairs FILE</span></code></td><td>（三选一，必填其一）</td><td>样本对列表文件，每行两个样本名（空白或逗号分隔）</td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--pair A B</span></code></td><td>（三选一）</td><td>只跑指定的单个样本对</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--all</span></code></td><td>（三选一）</td><td>数据集内所有无序样本两两组合（共 <code class="docutils literal notranslate"><span class="pre">n*(n-1)/2</span></code> 对，无自身配对）</td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--out PATH</span></code></td><td><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></td><td>输出分类结果 CSV 的路径</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--device</span></code></td><td><code class="docutils literal notranslate"><span class="pre">auto</span></code></td><td>计算设备：<code class="docutils literal notranslate"><span class="pre">auto</span></code>（有 CUDA 用 CUDA，否则用 CPU）、<code class="docutils literal notranslate"><span class="pre">cpu</span></code> 或 <code class="docutils literal notranslate"><span class="pre">cuda</span></code></td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--batch-size N</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code></td><td>每次前向推理的样本对数量（GPU 上可适当调大；注意参数名为连字符）。同一批内样本来自同一 HDF5 目录，各染色体位点数 <code class="docutils literal notranslate"><span class="pre">L_c</span></code> 相同</td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">ibd_states</span></code></td><td>逐 bin IBD 状态 NPZ 的导出目录，按样本对导出 NPZ 文件；设为 <code class="docutils literal notranslate"><span class="pre">""</span></code> 时关闭 NPZ 导出，只输出分类 CSV</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--data DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">./my_data</span></code></td><td>HDF5 输入目录（包含 22 个染色体文件）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--weights PATH</span></code></td><td>包内内置 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code></td><td>模型权重文件路径（默认自动加载内置权重）</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--all</span></code></td><td><code class="docutils literal notranslate"><span class="pre">--all</span></code></td><td>预测全部样本的两两组合（默认且必填方式）；与 <code class="docutils literal notranslate"><span class="pre">--pair A B</span></code>（指定单个样本对）、<code class="docutils literal notranslate"><span class="pre">--pairs FILE</span></code>（样本对列表文件，每行两个样本名）互斥，三者三选一</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--out PATH</span></code></td><td><code class="docutils literal notranslate"><span class="pre">predictions.csv</span></code></td><td>分类结果 CSV 输出路径</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--device</span></code></td><td><code class="docutils literal notranslate"><span class="pre">auto</span></code></td><td>计算设备（auto、cpu 或 cuda）</td></tr>
+<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--batch-size N</span></code></td><td><code class="docutils literal notranslate"><span class="pre">1</span></code></td><td>每次推理的样本对数量</td></tr>
+<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--dense-out DIR</span></code></td><td><code class="docutils literal notranslate"><span class="pre">./ibd_states</span></code></td><td>IBD 片段输出目录（传 "" 关闭 IBD 片段导出，只生成分类结果）</td></tr>
 </tbody>
-</table>
-</div>
-<ul class="simple">
-<li><p>推理会在开始前一次性检查所有请求样本名是否存在，缺失的名字合并报告在 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> 错误中。</p></li>
-<li><p>程序运行期间打印进度信息（已完成对数与总对数），结束后打印结果 CSV 路径；启用 NPZ 导出时还会打印 IBD 状态导出目录。</p></li>
-</ul>
+</table></div>
 </section>
 <section id="python-run">
 <h2>Python 调用<a class="headerlink" href="#python-run" title="链接到本小节标题"></a></h2>
@@ -129,13 +111,7 @@ weights_path = Path(rise_ibd.__file__).resolve().parent / "weights" / "RISE.pth"
 model.load_state_dict(torch.load(weights_path, map_location="cpu", weights_only=True))
 model.eval()
 </pre></div></div>
-</section>
-<section id="runtime-resources">
-<h2>批处理与内存占用<a class="headerlink" href="#runtime-resources" title="链接到本小节标题"></a></h2>
-<p>使用 <code class="docutils literal notranslate"><span class="pre">--all</span></code> 时样本对数量按 <code class="docutils literal notranslate"><span class="pre">n(n-1)/2</span></code> 增长，例如 1,000 个样本会生成约 50 万对。程序会把全部结果行收集在内存中、最后一次性写出 CSV，超大群体请考虑分批拆分样本列表。GPU 显存充足时可调大 <code class="docutils literal notranslate"><span class="pre">--batch-size</span></code>；参考 12 GB 消费级显卡实测推理峰值显存约 1.26 GiB（小批量基准附近，增大批大小会相应增加占用）。</p>
-</section>
-</section>
-
+</section></section>
             </div>
           </div>
 

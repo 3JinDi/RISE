@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
           <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 <ul class="current">
-<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1 current"><a class="current reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
 </ul>
         </div>
       </div>
@@ -65,7 +65,7 @@
             <div itemprop="articleBody">
               <section id="input-preparation">
 <h1>数据预处理<a class="headerlink" href="#input-preparation" title="链接到本小节标题"></a></h1>
-<p>数据预处理把填充后的 VCF 转换为 RISE 判级与 IBD 轨迹推断所需的 22 个 HDF5 文件，适合使用 GLIMPSE2 填充结果的低覆盖全基因组测序用户以及高密度 SNP 芯片用户。</p>
+<p>数据预处理将填充后的 VCF 转换为推理所需的 22 个 HDF5 文件（<code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> 至 <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code>）。</p>
 <section id="vcf-requirements">
 <h2>推理数据<a class="headerlink" href="#vcf-requirements" title="链接到本小节标题"></a></h2>
 <p>RISE 优先使用 VCF 中的三个基因型概率 GP 字段，建议使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 按官方教程说明逐条染色体对低覆盖数据进行填充。VCF 只有二倍体 GT 字段时也可以直接转换，程序会把识别的二倍体 GT 转为独热概率并打印提示；硬基因型不含位点不确定性信息，在低覆盖数据上的分类性能会相应下降。未识别的 GT 写法和缺失子字段统一编码为 <code class="docutils literal notranslate"><span class="pre">[1/3, 1/3, 1/3]</span></code> 并保留在数据中。GP 必须恰好包含 3 个有限非负数值，程序不会把 GP 重新归一化为和等于 1。</p>
@@ -82,33 +82,7 @@ bcftools index -t -f merged22.vcf.gz
 </pre></div></div>
 </section>
 <section id="genetic-map-requirements"><h2>遗传图谱准备<a class="headerlink" href="#genetic-map-requirements" title="链接到本小节标题"></a></h2>
-<p>转换必须通过 <code class="docutils literal notranslate"><span class="pre">--map</span></code> 提供遗传图谱文件，格式为三列 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>（染色体编号、物理位置 bp、累积遗传距离 cM），1–22 号染色体均需包含。图谱坐标版本必须与 VCF 一致，程序本身不附带默认图谱。</p>
-<p>官方提供的遗传图谱下载地址：<a class="reference external" href="https://github.com/odelaneau/shapeit4/tree/master/maps">https://github.com/odelaneau/shapeit4/tree/master/maps</a>。其中 <code class="docutils literal notranslate"><span class="pre">genetic_maps.b37.tar.gz</span></code> 对应 GRCh37。压缩包内是按染色体分开的 <code class="docutils literal notranslate"><span class="pre">chr1.b37.gmap.gz</span></code> 至 <code class="docutils literal notranslate"><span class="pre">chr22.b37.gmap.gz</span></code> 文件，每个文件为 Tab 分隔文本，首行表头为 <code class="docutils literal notranslate"><span class="pre">pos chr cM</span></code>，列顺序为物理位置、染色体编号、遗传距离。</p>
-<p>下面命令以 GRCh37 为例下载并解压压缩包，去掉各文件表头后把列顺序重排为 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code>，合并输出一个转换器可直接读取的图谱文件 <code class="docutils literal notranslate"><span class="pre">genetic_map_3col.txt</span></code>：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz
-tar -xzf genetic_maps.b37.tar.gz
-for c in $(seq 1 22); do
-    gzip -dc "chr${c}.b37.gmap.gz" | awk 'NR &gt; 1 &amp;&amp; NF == 3 { print $2, $1, $3 }'
-done &gt; genetic_map_3col.txt
-</pre></div></div><p>整理完成后通过 <code class="docutils literal notranslate"><span class="pre">--map genetic_map_3col.txt</span></code> 传入转换命令即可使用：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data
-</pre></div></div></section>
-<section id="conversion-command">
-<h2>标准转换命令<a class="headerlink" href="#conversion-command" title="链接到本小节标题"></a></h2>
-<p>pip 安装后在任意目录执行转换（未 pip 安装时，在仓库根目录用 <code class="docutils literal notranslate"><span class="pre">python inference/prepare_data.py convert ...</span></code> 替代 <code class="docutils literal notranslate"><span class="pre">rise-prepare convert ...</span></code>）：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre>rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data
-</pre></div></div>
-<div class="wy-table-responsive">
-<table class="docutils align-default">
-<thead><tr class="row-odd"><th class="head">参数</th><th class="head">必填</th><th class="head">说明</th></tr></thead>
-<tbody>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--vcf PATH</span></code></td><td>是</td><td>单个输入 VCF 文件路径，支持 <code class="docutils literal notranslate"><span class="pre">.vcf</span></code> 或 <code class="docutils literal notranslate"><span class="pre">.vcf.gz</span></code></td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--map PATH</span></code></td><td>是</td><td>三列遗传图谱文件路径 <code class="docutils literal notranslate"><span class="pre">chr pos cM</span></code></td></tr>
-<tr class="row-even"><td><code class="docutils literal notranslate"><span class="pre">--out DIR</span></code></td><td>是</td><td>输出 HDF5 目录；生成 <code class="docutils literal notranslate"><span class="pre">chromosome_1.h5</span></code> 至 <code class="docutils literal notranslate"><span class="pre">chromosome_22.h5</span></code></td></tr>
-<tr class="row-odd"><td><code class="docutils literal notranslate"><span class="pre">--chroms c1 c2 ...</span></code></td><td>否</td><td>只转换指定染色体，默认 1–22；也可按染色体分别转换到同一 <code class="docutils literal notranslate"><span class="pre">--out</span></code> 目录以生成全部 22 个文件，单独转换部分染色体的结果不能直接用于完整推理</td></tr>
-</tbody>
-</table>
-</div>
+<p>图谱下载链接：<a class="reference external" href="https://github.com/odelaneau/shapeit4/tree/master/maps">遗传图谱下载链接</a>；本方法使用 GRCh37 版本的遗传图谱。</p>
 </section>
 </section>
             </div>

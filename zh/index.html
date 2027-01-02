@@ -32,7 +32,7 @@
         <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="导航菜单">
           <p class="caption" role="heading"><span class="caption-text">目录</span></p>
 <ul class="current">
-<li class="toctree-l1 current"><a class="current reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="FAQ.html">注意事项 / FAQ</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="index.html">概览</a></li><li class="toctree-l1"><a class="reference internal" href="Install.html">安装</a></li><li class="toctree-l1"><a class="reference internal" href="Input_Preparation.html">数据预处理</a></li><li class="toctree-l1"><a class="reference internal" href="Run.html">运行</a></li><li class="toctree-l1"><a class="reference internal" href="Output.html">输出</a></li><li class="toctree-l1"><a class="reference internal" href="Lab.html">实验室简介与联系方式</a></li>
 </ul>
         </div>
       </div>
@@ -65,31 +65,44 @@
             <div itemprop="articleBody">
               <section id="overview">
 <h1>概览<a class="headerlink" href="#overview" title="链接到本小节标题"></a></h1>
-<p>RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——同时生成多尺度 IBD 后验分布，用于支持下游片段分析与结果解读。此外，它在具有挑战性的数据上仍保持优异表现，包括来自古 DNA 和降解样本的基因型、低覆盖度测序经填充得到的基因型，以及基因分型错误率较高的数据集。</p>
+<p>RISE（Relatedness Inference through Sequence Encoding）是一个直接从基因型概率（GP）推断亲缘关系的深度学习框架。它联合预测九类亲缘关系等级——无亲缘关系、亲子、全同胞以及二级至七级亲属——输出亲缘关系分类结果，并可选输出 IBD 片段。</p>
 <div class="wy-table-responsive">
 <table class="docutils align-default">
 <thead><tr class="row-odd"><th class="head">项目</th><th class="head">内容</th></tr></thead>
 <tbody>
 <tr class="row-even"><td>代码仓库</td><td><a class="reference external" href="https://github.com/3JinDi/RISE-python">https://github.com/3JinDi/RISE-python</a>，发布版本 <code class="docutils literal notranslate"><span class="pre">v0.1.1</span></code></td></tr>
-<tr class="row-odd"><td>预训练权重</td><td>随包内置权重 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code> 为裸 state_dict 格式，安装后自动加载，SHA-256 为 <code class="docutils literal notranslate"><span class="pre">e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52</span></code></td></tr>
+<tr class="row-odd"><td>预训练权重</td><td>随包内置权重 <code class="docutils literal notranslate"><span class="pre">RISE.pth</span></code> 为state_dict 格式，安装后自动加载，SHA-256 为 <code class="docutils literal notranslate"><span class="pre">e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52</span></code></td></tr>
 </tbody>
 </table>
 </div>
-<section id="scope"><h2>适用范围<a class="headerlink" href="#scope" title="链接到本小节标题"></a></h2><p>RISE 直接利用人类 22 条常染色体上未经定相的位点基因型概率 GP 推断样本对之间的亲缘关系，不需要单倍型定相、高置信度的二倍体基因型分型结果，也不需要预先检测 IBD 片段。它适用于考古学、古 DNA 研究和群体遗传学中的亲缘关系分析，也可为法医系谱推断提供侦查线索。建议结合数据质量和其他证据来理解模型的预测结果，而不要将其单独视为家系关系或个人身份的确定性证明。</p><p>在我们的基准测试中，RISE 在不同 SNP 面板和标记密度之间表现出稳定且一致的良好泛化能力。面对古 DNA 和降解样本得到的基因型、低覆盖测序经填充得到的基因型以及分型错误率较高的基因型等具有挑战性的输入，模型也能保持稳健表现。RISE 在不同人群背景间同样具有良好的泛化性：在模拟基准测试中覆盖千人基因组计划的五个超级人群 EUR、AFR、SAS、AMR 和 EAS 均表现良好，并在两个真实的古代欧洲数据集上完成了验证。</p></section><section id="usage">
+<section id="scope"><h2>适用范围<a class="headerlink" href="#scope" title="链接到本小节标题"></a></h2>
+<p>本方法面向使用低覆盖全基因组测序数据的用户（包括使用 GLIMPSE2 填充结果生成基因型概率的用户），也适用于高密度 SNP 芯片数据。全基因组测序数据建议提取 1240K SNP 位点集作为输入，使其与模型训练时的位点构成保持一致并降低计算开销；模型本身按标记密度自适应分箱，不会随机删减位点。对于高密度芯片，提供该芯片面板的全部位点即可。</p>
+<p>输入位点无需也不建议做 MAF（次要等位基因频率）过滤，转换工具本身也不做 MAF、缺失率或哈温平衡过滤。但不进行这些群体遗传学过滤不等于忽略格式质量：多等位位点、插入缺失变异、重复物理坐标或畸形的基因型概率会导致文件被拒绝，需在转换前完成基础清洗。</p>
+<p>输入不需要单倍型定相（phasing），提供非定相的基因型概率 GP 即可；同时 GP 概率值本身需合法，转换器不会把和不为 1 的概率自动缩放到和为 1。只有 GT 没有 GP 的 VCF 也可转换，识别出的二倍体 GT 会被转为独热概率，但硬分型会丢失位点不确定性信息，在低测序深度或高错误率数据上不推荐使用。</p>
+<p>方法仅处理 1–22 号常染色体（自动跳过 X、Y、MT 等），完整推理要求输入目录下 22 个染色体 HDF5 文件齐全（仅做部分染色体转换的输出只用于调试）。数据质量适用范围方面，0.5× 测序深度经填充后仍能获得较稳定的预测，0.1× 极低深度下预测接近多数类基线，不建议据此下结论；分型错误率在 0.5%–2% 范围内表现稳健，达到 5% 时性能下降。</p>
+<p>调整批大小参数 <code class="docutils literal notranslate"><span class="pre">--batch-size</span></code> 一般不会改变预测结论，它只影响每次同时计算的样本对数量和显存占用；浮点并行计算下可能出现极微小的数值尾差，但不改变模型分箱或输入位点。</p>
+</section><section id="usage">
 <h2>使用<a class="headerlink" href="#usage" title="链接到本小节标题"></a></h2>
 <p>可以使用从包中导入的 Python 函数来运行。数据预处理、安装与运行步骤分别见以下三个章节：</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="Input_Preparation.html">数据预处理</a>：介绍如何将数据转换为模型读取的 HDF5 输入。用户输入数据应基于人类参考基因组版本 <a class="reference external" href="https://github.com/odelaneau/shapeit4/tree/master/maps">GRCh37</a> 准备，所有 SNP 坐标均需对应这一参考版本；若从低覆盖测序读段或已发表的 BAM 文件出发，推荐采用基准测试中的填充流程生成 GP，即使用 <a class="reference external" href="https://odelaneau.github.io/GLIMPSE/">GLIMPSE2</a> 配合千人基因组计划 Phase 3 参考面板；其他填充方法或参考面板下的表现尚未经过系统评估。</p></li>
 <li><p><a class="reference internal" href="Install.html">安装</a>：介绍 Linux 与 Conda 下的运行环境配置、PyTorch 与 CUDA 版本匹配以及核心依赖安装，提供从 GitHub 直接 pip 安装和克隆源码运行两种方式。章节还单独说明 mamba-ssm 扩展的安装与常见问题处理，并给出显存需求参考和安装后的模型自检方法。</p></li>
-<li><p><a class="reference internal" href="Run.html">运行</a>：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 状态导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。</p></li>
+<li><p><a class="reference internal" href="Run.html">运行</a>：介绍预训练权重的加载方式，以及通过文件列表、指定单对或全部两两组合三种模式运行预测的方法。条目参数涵盖计算设备、批大小、输出路径与 IBD 片段导出开关，章节同时给出命令行调用与 Python 模块调用的完整示例。</p></li>
 </ul>
-<p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并默认导出逐 bin IBD 状态 NPZ；输出文件的格式与字段含义详见 <a class="reference internal" href="Output.html">输出</a></p>
+<p>运行结束后，每个样本对会得到九类亲缘关系的预测类别与概率，并可选导出 IBD 片段；输出格式与字段说明详见 <a class="reference external" href="Output.html">输出</a></p>
 </section><section id="license">
 <h2>开源许可<a class="headerlink" href="#license" title="链接到本小节标题"></a></h2>
 <p>RISE 代码采用 <a class="reference external" href="https://opensource.org/licenses/MIT">MIT 许可证</a>发布；使用和再分发代码时请保留版权与许可声明。模型权重随代码一同提供，同样适用该许可证。</p>
 </section>
+<section id="contact"><h2>联系方式<a class="headerlink" href="#contact" title="链接到本小节标题"></a></h2>
+<p>通讯作者：Haibo Luo、Feng Song</p>
+<ul class="simple">
+<li><p><strong>电子邮件</strong>：<a class="reference external" href="mailto:191732271@qq.com">191732271@qq.com</a></p></li>
+<li><p><strong>GitHub 仓库主页</strong>：<a class="reference external" href="https://github.com/3JinDi/RISE-python">https://github.com/3JinDi/RISE-python</a></p></li>
+<li><p><strong>问题与缺陷反馈（Issues）</strong>：<a class="reference external" href="https://github.com/3JinDi/RISE-python/issues">https://github.com/3JinDi/RISE-python/issues</a></p></li>
+</ul>
 </section>
-
+</section>
             </div>
           </div>
 

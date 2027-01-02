@@ -3,19 +3,19 @@ window.RISE_SEARCH_INDEX = [
     "title": "Overview",
     "pageTitle": "Overview",
     "url": "index.html#overview",
-    "text": "RISE (Relatedness Inference through Sequence Encoding) is a deep-learning framework that infers relatedness directly from genotype probabilities (GPs). It jointly predicts nine relationship grades—unrelated, parent–offspring, full siblings, and second- through seventh-degree relatives—while producing multi-scale IBD posterior profiles that support downstream segment analysis and interpretation. It also maintains strong performance on challenging data, including genotypes derived from ancient DNA and degraded samples, imputed genotypes from low-coverage sequencing, and datasets with elevated genotyping error rates. ItemDetails Code repositoryhttps://github.com/3JinDi/RISE-python, release v0.1.1 Pre-trained weightsBundled weight RISE.pth in bare state_dict format, loaded automatically after installation, with SHA-256 e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52"
+    "text": "RISE (Relatedness Inference through Sequence Encoding) is a deep-learning framework that infers relatedness directly from genotype probabilities (GPs). It jointly predicts nine relationship grades—unrelated, parent–offspring, full siblings, and second- through seventh-degree relatives—and outputs classification results together with optional IBD segments. ItemDetails Code repositoryhttps://github.com/3JinDi/RISE-python, release v0.1.1 Pre-trained weightsBundled weight RISE.pth in state_dict format, loaded automatically after installation, with SHA-256 e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52"
   },
   {
     "title": "Scope",
     "pageTitle": "Overview",
     "url": "index.html#scope",
-    "text": "RISE infers pairwise relatedness on the 22 human autosomes directly from unphased per-site genotype probabilities (GPs), without requiring haplotype phasing, confident diploid genotype calls, or pre-detected IBD segments. It is intended to support relatedness studies in archaeology, ancient DNA research, and population genetics, and to help generate investigative leads in forensic genetic genealogy. Please interpret its predictions alongside data quality and other lines of evidence, rather than as stand-alone proof of pedigree relationships or individual identity. RISE showed strong and consistent generalization across different SNP panels and marker densities in our benchmarks. It also maintains robust performance on challenging inputs, including genotypes derived from ancient DNA and degraded specimens, imputed genotypes from low-coverage sequencing, and genotypes with elevated error rates. RISE generalizes well across diverse population backgrounds, with strong performance across the five 1000 Genomes Project superpopulations (EUR, AFR, SAS, AMR, and EAS) in simulated benchmarks and validation on two real ancient European datasets."
+    "text": "This method is intended for users working with low-coverage whole-genome sequencing data (including genotype probabilities obtained with GLIMPSE2 imputation) as well as high-density SNP array data. For whole-genome sequencing, extracting the 1240K SNP site set is recommended so the input site composition matches model training and computational cost is reduced; the model itself bins adaptively by marker density and does not randomly subsample sites. For high-density SNP arrays, supplying all sites of the panel is sufficient. MAF (minor allele frequency) filtering is neither required nor recommended, and the converter itself applies no MAF, missingness, or Hardy–Weinberg equilibrium filters. Skipping these population-genetic filters does not mean ignoring input format quality: multiallelic sites, insertions or deletions, duplicate physical positions, or malformed genotype probabilities cause the file to be rejected and should be cleaned beforehand. Haplotype phasing is not required; unphased genotype probabilities (GP) are sufficient, and the GP values themselves must be well formed (the converter does not rescale probabilities whose sum differs from 1). VCFs containing only GT can also be converted, with recognized diploid GT calls turned into one-hot probabilities, but hard calls discard site uncertainty and are not recommended for low-coverage or high-error data. Only autosomes 1–22 are processed (X, Y, and MT are skipped), and full inference requires all 22 chromosome HDF5 files to be present in the input directory (output converted for only a subset of chromosomes is for debugging only). Regarding data-quality limits, 0.5× sequencing coverage still gives relatively stable predictions after imputation, whereas at 0.1× coverage predictions approach the majority-class baseline and should not be interpreted as conclusive; performance is robust at 0.5%–2% genotyping error rates and degrades at 5%. Changing the --batch-size parameter generally does not change prediction conclusions: it only affects how many sample pairs are computed at once and how much memory is used, with at most negligible floating-point rounding differences and no change to binning or input sites."
   },
   {
     "title": "Usage",
     "pageTitle": "Overview",
     "url": "index.html#usage",
-    "text": "You can run RISE using Python functions imported from the package. The three chapters below cover data preprocessing, installation, and running the model: Data Preprocessing: covers converting prepared data into the HDF5 input format read by the model. Input data should be prepared on human reference genome build GRCh37, with all SNP positions corresponding to this reference build. For users starting from low-coverage sequencing reads or published BAM files, we recommend generating GPs through the imputation workflow used in our benchmarks (GLIMPSE2 with the 1000 Genomes Project Phase 3 reference panel); performance with other imputation methods or reference panels has not yet been systematically evaluated. Install: environment setup on Linux with Conda, matching PyTorch to your CUDA version, and core dependency installation, with both pip installation from GitHub and source-clone options. It also covers mamba-ssm extension installation and common build issues, plus GPU memory guidelines and a model smoke test to verify the setup. Run: explains how pre-trained weights are loaded and how to run predictions using a pair-list file, a single pair, or all pairwise combinations. It covers flags for device, batch size, output paths, and IBD state export, with complete examples for both the command line and Python calls. Each run returns the predicted relationship class and probabilities across the nine categories for every sample pair, and exports per-bin IBD state NPZ files by default. File formats and column definitions are described in Output"
+    "text": "You can run RISE using Python functions imported from the package. The three chapters below cover data preprocessing, installation, and running the model: Data Preprocessing: covers converting prepared data into the HDF5 input format read by the model. Input data should be prepared on human reference genome build GRCh37, with all SNP positions corresponding to this reference build. For users starting from low-coverage sequencing reads or published BAM files, we recommend generating GPs through the imputation workflow used in our benchmarks (GLIMPSE2 with the 1000 Genomes Project Phase 3 reference panel); performance with other imputation methods or reference panels has not yet been systematically evaluated. Install: environment setup on Linux with Conda, matching PyTorch to your CUDA version, and core dependency installation, with both pip installation from GitHub and source-clone options. It also covers mamba-ssm extension installation and common build issues, plus GPU memory guidelines and a model smoke test to verify the setup. Run: explains how pre-trained weights are loaded and how to run predictions using a pair-list file, a single pair, or all pairwise combinations. It covers flags for device, batch size, output paths, and IBD segment export, with complete examples for both the command line and Python calls. Each run produces nine-grade relatedness classifications and probabilities per sample pair, with optional IBD segment export; output formats and fields are described in Output"
   },
   {
     "title": "License",
@@ -24,58 +24,34 @@ window.RISE_SEARCH_INDEX = [
     "text": "RISE is released under the MIT License; please retain the copyright and license notice when using or redistributing the code. Model weights are distributed together with the code under the same license."
   },
   {
+    "title": "Contact",
+    "pageTitle": "Overview",
+    "url": "index.html#contact",
+    "text": "Corresponding authors: Haibo Luo, Feng Song Email: 191732271@qq.com GitHub repository: https://github.com/3JinDi/RISE-python Bug reports and questions (Issues): https://github.com/3JinDi/RISE-python/issues"
+  },
+  {
     "title": "Install",
     "pageTitle": "Install",
     "url": "Install.html#install",
-    "text": "The steps below target Linux (bash shell + Conda). We recommend installing directly from our GitHub repository with pip: https://github.com/3JinDi/RISE-python. After installation, the commands rise-prepare, and rise-infer are available from any directory. Alternatively, you can clone the source and run scripts from the repository root."
+    "text": "The steps below target Linux (bash shell). We recommend installing from the GitHub repository with pip: https://github.com/3JinDi/RISE-python."
   },
   {
     "title": "Environment",
     "pageTitle": "Install",
     "url": "Install.html#environment",
-    "text": "The table below lists the exact software versions verified during development and training (reference baseline, not strict minimum lower bounds). The core requirements are a working PyTorch + CUDA installation and a mamba-ssm version compatible with your PyTorch and CUDA builds. ComponentVerified versionRequirements and purpose Python3.12.13Python 3.12 recommended (create environment with python=3.12) PyTorch2.10.0+cu130Minimum constraint in requirements.txt is torch>=2.0 CUDA13.0Needed for GPU inference/training and compiling mamba kernels; must match PyTorch cuDNN9.15.1GPU deep-learning runtime library mamba-ssm2.3.1Optional CUDA acceleration, recommended for training (mamba-ssm>=2.0 in commented requirements.txt line) causal-conv1d1.6.1Mamba dependency; causal-conv1d>=1.4.0 recommended numpy2.4.3Numerical arrays (minimum constraint numpy>=1.24) h5py3.16.0HDF5 input reading (minimum constraint h5py>=3.8) tqdm4.67.3Progress bars (minimum constraint tqdm>=4.65) einops0.8.2Dependency of mamba-ssm The inference code directly depends on torch, numpy, h5py, and tqdm; training additionally benefits from mamba-ssm (and the matching causal-conv1d)."
-  },
-  {
-    "title": "GPU and Memory Requirements",
-    "pageTitle": "Install",
-    "url": "Install.html#gpu-and-memory",
-    "text": "Resource benchmarks for RISE training and inference were run on a single consumer-grade GPU, NVIDIA RTX 5070 with 12 GB VRAM. Measured usage is shown below: WorkloadPeak GPU memoryReference runtime Training≈ 5.3 GiB≈ 383 s per 500 pairs Inference≈ 1.26 GiB≈ 0.14 s per pair (1240K sites) Recommended minimum VRAM: ≥ 2 GB for inference (measured peak 1.26 GiB); ≥ 8 GB for training (measured peak 5.3 GiB, leaving headroom for data loading and fragmentation). CPU-only inference is supported in principle (--device cpu or automatic fallback with auto), but whole-genome pairwise computation on CPU is very slow and not recommended for production batch analyses."
+    "text": "Required packages (configure CUDA and PyTorch according to the compatibility requirements of mamba): PackageDescription mambaOptional CUDA acceleration; environment and version compatibility see the official site numpyNumerical array computation h5pyHDF5 input reading tqdmProgress display einopsTensor manipulation pip install numpy h5py tqdm einops"
   },
   {
     "title": "Installation",
     "pageTitle": "Install",
     "url": "Install.html#basic-install",
-    "text": "conda create -n rise python=3.12 conda activate rise # Install PyTorch (example shows the CUDA 13.0 build; choose the index-url matching your CUDA version) pip install torch --index-url https://download.pytorch.org/whl/cu130 # Install base dependencies pip install numpy h5py tqdm einops Once the base environment is ready, install the RISE code using either of the following options: Option 1: pip install from GitHub (recommended). Prerequisite: git installed on your machine (e.g., conda install git or your OS package manager) and access to the repository. If the repository is private, use the SSH URL from an environment with authorized access: pip install \"git+https://github.com/3JinDi/RISE-python.git\" After installation, two console commands are available from any directory: rise-prepare (data conversion), rise-infer (relatedness inference). You can also import the model in Python via from rise_ibd import create_ibs_mamba_model. Option 2: clone and run scripts directly (no pip install required). Run the compatibility scripts from the repository root: git clone https://github.com/3JinDi/RISE-python.git cd RISE-python pip install -r requirements.txt After installing dependencies this way, run python inference/prepare_data.py, python inference/predict.py from the repository root; they delegate to the exact same package implementation."
-  },
-  {
-    "title": "mamba-ssm Extension",
-    "pageTitle": "Install",
-    "url": "Install.html#mamba-extension",
-    "text": "mamba-ssm contains custom CUDA kernels whose prebuilt wheels are strictly bound to PyTorch version, CUDA version, Python version, and CPU architecture, making it the most error-prone part of environment setup. Official mamba repository (with installation notes): https://github.com/state-spaces/mamba Official installation guide (README Installation section): https://github.com/state-spaces/mamba#installation causal-conv1d repository: https://github.com/Dao-AILab/causal-conv1d pip install packaging ninja # Required build tools when compiling from source pip install \"causal-conv1d>=1.4.0\" pip install mamba-ssm"
-  },
-  {
-    "title": "Common Installation Issues",
-    "pageTitle": "Install",
-    "url": "Install.html#mamba-issues",
-    "text": "No matching prebuilt wheel found: pip install mamba-ssm falls back to building from source, which requires a local CUDA toolkit matching PyTorch and can take more than 10 minutes (normal). Add --no-build-isolation to avoid an isolated build environment with a mismatched torch version: pip install mamba-ssm --no-build-isolation Installation order: install PyTorch first, then mamba-ssm. If you later upgrade torch, reinstall both mamba-ssm and causal-conv1d. Verify the mamba kernel import: python -c \"from mamba_ssm.ops.selective_scan_interface import selective_scan_fn; print('ok')\" Printing ok confirms the accelerated kernel imports correctly. Fallback if installation fails: the model code (rise_ibd/model.py) includes a pure-PyTorch step-by-step recurrence fallback. Without mamba-ssm the model still runs (including inference) but is significantly slower; use the fallback only for small tests. A matching mamba-ssm installation is strongly recommended for real training runs."
-  },
-  {
-    "title": "Upgrading",
-    "pageTitle": "Install",
-    "url": "Install.html#upgrading",
-    "text": "To upgrade core dependencies, run: python -m pip install --upgrade -r requirements.txt Note: if you upgrade PyTorch, also reinstall or upgrade mamba-ssm and causal-conv1d to match it."
-  },
-  {
-    "title": "Verifying the Installation",
-    "pageTitle": "Install",
-    "url": "Install.html#verification",
-    "text": "Run the model smoke test (uses random mock inputs and requires no data files or pre-trained weights). After pip installation it can be run from any directory; from a source-only clone without installing, run PYTHONPATH=src python -m rise_ibd.model in the repository root: python -m rise_ibd.model It prints the parameter count and output shapes. The default model produced: Model created successfully, total parameters: 4,928,301 Output logits shape: torch.Size([2, 9]) Grade head embedding shape: torch.Size([2, 64])"
+    "text": "Install RISE in either of the following ways: Option 1: install with pip from GitHub (recommended): pip install \"git+https://github.com/3JinDi/RISE-python.git\" Option 2: clone the repository and install: git clone https://github.com/3JinDi/RISE-python.git cd RISE-python pip install ."
   },
   {
     "title": "Data Preprocessing",
     "pageTitle": "Data Preprocessing",
     "url": "Input_Preparation.html#input-preparation",
-    "text": "Data preprocessing converts imputed VCF files into the 22 HDF5 files used by RISE for relatedness grading and IBD profile inference. It is designed for users working with low-coverage whole-genome data imputed with GLIMPSE2 or high-density SNP array data."
+    "text": "Data preprocessing converts imputed VCF files into the 22 HDF5 files required for inference (chromosome_1.h5 to chromosome_22.h5)."
   },
   {
     "title": "Inference data",
@@ -87,31 +63,31 @@ window.RISE_SEARCH_INDEX = [
     "title": "Genetic map preparation",
     "pageTitle": "Data Preprocessing",
     "url": "Input_Preparation.html#genetic-map-requirements",
-    "text": "Conversion requires --map pointing to a three-column genetic map file in chr pos cM format (chromosome ID, physical position in bp, cumulative genetic distance in cM), covering chromosomes 1–22. The map genome build must match the VCF build, and RISE does not ship a default genetic map. The official genetic map download link is https://github.com/odelaneau/shapeit4/tree/master/maps. Use genetic_maps.b37.tar.gz for GRCh37. The archive contains per-chromosome files named chr1.b37.gmap.gz through chr22.b37.gmap.gz. Each file is Tab-separated text with header pos chr cM: physical position, chromosome ID, and genetic distance in that column order. For GRCh37, the commands below download and extract the archive, strip headers, reorder columns to chr pos cM, and concatenate all 22 chromosomes into a single map file genetic_map_3col.txt that the converter reads directly: curl -L -o genetic_maps.b37.tar.gz https://github.com/odelaneau/shapeit4/raw/master/maps/genetic_maps.b37.tar.gz tar -xzf genetic_maps.b37.tar.gz for c in $(seq 1 22); do gzip -dc \"chr${c}.b37.gmap.gz\" | awk 'NR > 1 && NF == 3 { print $2, $1, $3 }' done > genetic_map_3col.txt Pass the resulting file to the conversion command via --map genetic_map_3col.txt: rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data"
-  },
-  {
-    "title": "Standard conversion command",
-    "pageTitle": "Data Preprocessing",
-    "url": "Input_Preparation.html#conversion-command",
-    "text": "After pip installation, run the converter from any directory (without pip install, use python inference/prepare_data.py convert ... from the repository root in place of rise-prepare convert ...): rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data FlagRequiredDescription --vcf PATHYesSingle input VCF path, either .vcf or .vcf.gz --map PATHYesThree-column genetic map file chr pos cM --out DIRYesOutput HDF5 directory; writes chromosome_1.h5 through chromosome_22.h5 --chroms c1 c2 ...NoConvert only selected chromosomes, default 1–22. Alternatively run per chromosome into the same --out directory to build all 22 files; partial outputs alone cannot run full inference"
+    "text": "Download link: Genetic map download; this method uses GRCh37 genetic maps."
   },
   {
     "title": "Run",
     "pageTitle": "Run",
     "url": "Run.html#run",
-    "text": "This page explains how to run relatedness prediction with RISE. After pip installation, use rise-infer from any directory; relative paths such as ./my_data and ./predictions.csv are resolved against the current working directory. Without pip installation, run from the repository root by replacing rise-infer with python inference/predict.py and rise-prepare with python inference/prepare_data.py."
+    "text": ""
+  },
+  {
+    "title": "Data Conversion",
+    "pageTitle": "Run",
+    "url": "Run.html#conversion-command",
+    "text": "Convert VCF and genetic map into the HDF5 input directory (22 chromosome files): rise-prepare convert --vcf clean.merged22.vcf.gz --map genetic_map_3col.txt --out my_data FlagRequiredDescription --vcf PATHYesInput VCF path (.vcf or .vcf.gz) --map PATHYesGenetic map path (three-column chr pos cM or pos chr cM with header) --out DIRYesOutput HDF5 directory"
   },
   {
     "title": "Pre-trained Weights",
     "pageTitle": "Run",
     "url": "Run.html#pre-trained-weights",
-    "text": "The released weights file is RISE.pth, bundled inside the package at rise_ibd/weights/RISE.pth (source repository path: src/rise_ibd/weights/RISE.pth). It is a bare state_dict (a mapping from parameter names to tensors), loaded with strict=True and weights_only=True. When --weights is not given, rise-infer automatically loads this bundled weight file from any working directory. SHA-256 checksum: e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52. Pass --weights PATH to use different weights instead of the bundled file. Checkpoint format mismatch rise-infer does not unwrap full training checkpoints produced by the training script (training/train.py, in the RISE-experiments repository). To load your own checkpoint_best.pth.tar, first extract its model_state_dict into a bare state_dict file with the snippet below, then pass it via --weights: import torch ckpt = torch.load('checkpoints/rise/checkpoint_best.pth.tar', map_location='cpu', weights_only=False) torch.save(ckpt['model_state_dict'], 'my_weights.pth') Then specify the file with --weights my_weights.pth. Also, the inference command builds the model with default structural settings (9 classes, channel width 256, etc.); custom structural dimensions used during training require matching adjustments in model construction."
+    "text": "import torch; model.load_state_dict(torch.load(\"RISE.pth\", map_location=\"cpu\", weights_only=True)) # load weights (bundled RISE.pth by default) import hashlib; print(hashlib.sha256(open(\"RISE.pth\", \"rb\").read()).hexdigest()) # verify weights, expected SHA-256: e167231e768745db18c457a7f213a5b6b1dc8669ef7830c6bd819fceb3799a52"
   },
   {
-    "title": "Running via Bash",
+    "title": "Run Inference",
     "pageTitle": "Run",
     "url": "Run.html#bash-run",
-    "text": "Step 1: Convert VCF + genetic map to HDF5 (once) rise-prepare convert --vcf in.vcf.gz --map genetic_map.txt --out my_data Step 2: Run inference. The three pair-selection flags --pair, --pairs, and --all are mutually exclusive, and exactly one is required: # Mode A: read multiple sample pairs from a file rise-infer --data my_data --pairs pairs.txt # Mode B: specify one single pair rise-infer --data my_data --pair SAMPLE_A SAMPLE_B # Mode C: all unordered pairs (no self-pairs) rise-infer --data my_data --all --out predictions.csv # Common optional flags: larger GPU batch size, explicit device, and IBD state output directory rise-infer --data my_data --pairs pairs.txt --batch-size 8 --device cuda --dense-out ibd_states/ Full parameter reference (names and defaults match the inference module): FlagDefaultDescription --data DIR./my_dataHDF5 directory (relative paths resolved from the current working directory) --weights PATHBundled RISE.pthModel weights file; must be a bare state_dict --pairs FILE(one of three, required)Sample-pair list file, two names per line (whitespace or comma separated) --pair A B(one of three)Predict a single specified pair --all(one of three)All unordered sample pairs in the dataset (n*(n-1)/2 pairs, no self-pairs) --out PATHpredictions.csvOutput CSV path for relatedness predictions --deviceautoCompute device: auto (CUDA if available else CPU), cpu, or cuda --batch-size N1Pairs per forward pass (can be increased on GPU; note the hyphen in the flag name). Pairs in one batch come from one HDF5 directory and share site count L_c --dense-out DIRibd_statesExport directory for per-pair IBD state NPZ files (one NPZ per pair); pass \"\" to disable NPZ export and write only the classification CSV Before inference starts, all requested sample IDs are checked in one pass; missing names are reported together in a ValueError. Progress is printed during execution and the output CSV path is printed at the end. When NPZ export is enabled, the IBD state output directory is printed as well."
+    "text": "rise-infer --data my_data --all FlagDefaultDescription --data DIR./my_dataHDF5 input directory (containing all 22 chromosome files) --weights PATHBundled RISE.pthModel weights file path (bundled weights loaded automatically by default) --all--allPredict all pairwise sample combinations (default and required mode); mutually exclusive with --pair A B (single pair) and --pairs FILE (pair-list file, two sample names per line)—choose exactly one of the three --out PATHpredictions.csvOutput CSV path for classification results --deviceautoCompute device (auto, cpu, or cuda) --batch-size N1Number of sample pairs per inference batch --dense-out DIR./ibd_statesOutput directory for IBD segments (pass \"\" to disable IBD segment export and write only classification results)"
   },
   {
     "title": "Running via Python",
@@ -120,64 +96,22 @@ window.RISE_SEARCH_INDEX = [
     "text": "After pip installation, you can also construct and load the model directly in your own Python code; weights are bundled with the package: from pathlib import Path import torch import rise_ibd from rise_ibd import create_ibs_mamba_model model = create_ibs_mamba_model() weights_path = Path(rise_ibd.__file__).resolve().parent / \"weights\" / \"RISE.pth\" model.load_state_dict(torch.load(weights_path, map_location=\"cpu\", weights_only=True)) model.eval()"
   },
   {
-    "title": "Batching and Memory",
-    "pageTitle": "Run",
-    "url": "Run.html#runtime-resources",
-    "text": "With --all, the number of pairs grows as n(n-1)/2 — for example, 1,000 samples yield about 500,000 pairs. All result rows are collected in memory and written once at the end, so split very large cohorts into batches of pair lists. When GPU memory allows, increase --batch-size to improve throughput; reference peak GPU memory on a 12 GB consumer GPU is about 1.26 GiB (near small-batch settings; larger batches increase memory use accordingly)."
+    "title": "Output",
+    "pageTitle": "Output",
+    "url": "Output.html#output",
+    "text": "RISE produces nine-grade relatedness classification results and optional IBD segments. Classification results are written to a CSV file, and IBD segments are exported via the --dense-out option."
   },
   {
-    "title": "Per-bin IBD States",
+    "title": "IBD Segments",
     "pageTitle": "Output",
     "url": "Output.html#ibd-output",
-    "text": "RISE produces two kinds of outputs: per-bin IBD states and nine-class relatedness predictions. Both are generated by default during inference: predictions are written to a CSV file and per-bin IBD states are exported as per-pair NPZ files. By default, per-bin IBD states are written to the directory ibd_states (change the directory with --dense-out DIR, or pass \"\" to disable NPZ export and write only the classification CSV). Each sample pair produces one compressed file named <sample1>__<sample2>.npz. Each NPZ contains keys for chromosomes 1–22 (where c below runs from 1 to 22): KeyShape / dtypeMeaning chr{c}_result[N_c, 1], int64Per-bin state from argmax over [IBD0, IBD1, IBD2]: 0 = IBD0 (no sharing), 1 = IBD1 (1 allele shared), 2 = IBD2 (2 alleles shared) chr{c}_bin_lo_morgan, chr{c}_bin_hi_morgan[N_c], MorgansCumulative genetic start and end coordinate of each bin chr{c}_bin_lo_bp, chr{c}_bin_hi_bp[N_c], bpPhysical start and end coordinate of each bin; written when positions exists in the HDF5 Bins are at the native ~1 cM scale with adjacent bins overlapping by one site. Reading example: import numpy as np d = np.load(\"ibd_states/SAMPLE_A__SAMPLE_B.npz\") res_chr1 = d[\"chr1_result\"] # [N_1, 1] int64: 0=IBD0, 1=IBD1, 2=IBD2 lo_cM = d[\"chr1_bin_lo_morgan\"] * 100.0 # convert Morgans to cM for readability hi_cM = d[\"chr1_bin_hi_morgan\"] * 100.0"
+    "text": "Use --dense-out DIR to specify the output directory for IBD segments (enabled by default; pass \"\" to disable segment export and write only classification results). Exported IBD segments record segment intervals and sharing states per sample pair, including: Sample pair and chromosome: the two sample IDs and chromosome number (1–22). Position and length: start and end physical positions (bp), genetic positions (cM), and genetic length (cM) of the segment. Segment type: IBD1 or IBD2."
   },
   {
     "title": "Classification Results",
     "pageTitle": "Output",
     "url": "Output.html#classification-output",
     "text": "By default, classification results are written to predictions.csv in the current directory (change the path with --out). sample1,sample2,pred_class,pred_label,p_unrelated,p_PO,p_FS,p_2nd,p_3rd,p_4th,p_5th,p_6th,p_7th ColumnMeaning sample1, sample2Sample IDs of the pair pred_classPredicted class index, integer 0–8 (argmax of probabilities) pred_labelPredicted label string (such as PO or unrelated; see table below) p_unrelated … p_7thSoftmax probabilities for the nine classes in order 0–8, rounded to 4 decimal places when written Exact mapping between class indices and label strings: Class IDLabel / probability columnMeaningExpected kinship θ (reference) 0unrelated / p_unrelatedUnrelated0 1PO / p_POParent–offspring0.25 2FS / p_FSFull siblings0.25 32nd / p_2nd2nd-degree relatives0.125 43rd / p_3rd3rd-degree relatives0.0625 54th / p_4th4th-degree relatives0.03125 65th / p_5th5th-degree relatives0.015625 76th / p_6th6th-degree relatives0.0078125 87th / p_7th7th-degree relatives0.00390625"
-  },
-  {
-    "title": "Notes / FAQ",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#faq",
-    "text": "Usage notes and frequently asked questions about data preparation, running the model, and interpreting results."
-  },
-  {
-    "title": "Should I keep all sites for whole-genome sequencing data?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#wgs-1240k",
-    "text": "Extracting sites of the 1240K SNP set is recommended. Inference does not randomly subsample sites (it bins adaptively at roughly 1 cM by marker density), so the input site set directly affects runtime and binning. Restricting input to the same 1240K configuration used in training and benchmarks reduces compute cost and matches the training input distribution. Use a genetic map matching the same genome build (GRCh37 HapMap Phase II recommended) and make sure only biallelic SNPs are retained."
-  },
-  {
-    "title": "What SNP array data works well, and should I apply MAF filtering?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#array-and-maf",
-    "text": "RISE is well suited to high-density SNP array data: provide all sites of the panel. In addition to 1240K, other common SNP panels were evaluated in the paper. Important MAF (minor allele frequency) filtering is unnecessary and not recommended. The converter itself does not perform MAF, missingness, or HWE filtering, and the model was trained on unfiltered site sets in which low-frequency variants still carry relatedness information. Removing sites by a MAF cutoff beforehand shifts input composition away from what the model expects. Note, however, that no biological QC does not mean data quality does not matter: multiallelic sites, indels, duplicate physical positions, or malformed GP values cause the entire file to be rejected. Perform this basic site cleaning before conversion."
-  },
-  {
-    "title": "Is phasing required? What if I only have GT and no GP?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#phasing-gt-gp",
-    "text": "Phasing is not required; unphased genotype probabilities (GP) are sufficient. The converter also accepts VCFs containing only GT: recognized diploid GT calls (0/0, 0/1, etc.) are converted to one-hot probabilities and a notice is printed. However, hard calls lose genotype uncertainty and are not recommended for low-coverage or high-error data. Unrecognized GT strings (such as haploid calls) are encoded as missing probabilities [1/3, 1/3, 1/3]. Also note that the converter does not rescale GP values whose sum differs from 1 — make sure upstream GP probabilities are well formed."
-  },
-  {
-    "title": "Which chromosomes are supported, and what minimum coverage is needed?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#chromosome-depth",
-    "text": "The converter processes autosomes 1–22 only, skipping X, Y, MT, and out-of-range numbers. Inference requires all 22 HDF5 files (chromosome_1.h5 through chromosome_22.h5) to be present. Output produced with a subset via --chroms is for debugging only and cannot run full inference directly. Recommended data-quality limits (from paper benchmarks): imputed 0.5× coverage still yields stable performance, whereas at 0.1× all methods approach the majority-class baseline and results should not be used for firm conclusions. Genotyping errors of 0.5%–2% are handled robustly; performance drops at 5% error rate."
-  },
-  {
-    "title": "Does changing --batch-size change prediction results?",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#batch-size-effect",
-    "text": "Generally it does not change prediction conclusions. Batch size only affects how many pairs are processed at once and how much memory is used; tiny floating-point rounding differences are possible, but input sites and binning are not changed by it."
-  },
-  {
-    "title": "Troubleshooting",
-    "pageTitle": "Notes / FAQ",
-    "url": "FAQ.html#troubleshooting",
-    "text": "Symptom or errorCause and solution Conversion fails and rejects the whole VCFThe file may contain multiallelic sites, indels, non-single-base alleles, duplicate positions, or malformed GP values. Filter and deduplicate with tools such as bcftools before converting FileNotFoundError: HDF5 file not foundThe directory passed to --data is missing one or more of the 22 chromosome HDF5 files, or the working directory is wrong ValueError: Sample names not found in dataSample IDs in the pair list are absent from HDF5 sample_names; the exception lists all missing IDs — check case sensitivity and prefixes Line must contain exactly two sample namesA line in pairs.txt does not have exactly two fields, commonly because a label column was appended; remove the extra column load_state_dict reports missing or unexpected keys--weights was given a full training checkpoint wrapper or weights from a non-default model architecture. Extract a bare state_dict (see Run page) Runs very slowly, or mamba kernel CUDA errorsEither mamba-ssm acceleration was not loaded (pure-PyTorch fallback active) or its torch/CUDA build mismatches your PyTorch version. Run the verification commands on the Install page For contact details and issue reporting, see About the Lab and Contact."
   },
   {
     "title": "About the Lab",
@@ -190,11 +124,5 @@ window.RISE_SEARCH_INDEX = [
     "pageTitle": "About the Lab",
     "url": "Lab.html#about-lab",
     "text": "Department and addressDepartment of Forensic Genetics, West China School of Basic Medical Sciences & Forensic Medicine, Sichuan University, Chengdu, 610041 Sichuan, PR China Corresponding authorsHaibo Luo, Feng Song"
-  },
-  {
-    "title": "Contact",
-    "pageTitle": "About the Lab",
-    "url": "Lab.html#contact",
-    "text": "If you encounter a bug when using RISE, have questions about input formats or parameters, or wish to discuss collaborations, please reach out through the channels below. Email: 191732271@qq.com GitHub repository: https://github.com/3JinDi/RISE-python Bug reports and questions (Issues): https://github.com/3JinDi/RISE-python/issues. When opening an issue, please include your data type (WGS or SNP array, panel name), Python, PyTorch, and mamba-ssm versions, the full error log, and the exact command you ran."
   }
 ];
